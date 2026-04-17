@@ -86,7 +86,10 @@ class MainWindow(QMainWindow):
     # ── 初始化 ────────────────────────────────────────────────────────────
     def __init__(self):
         super().__init__()
+        self._settings = QSettings("VideoSubtitleApp", "MainWindow")
 
+        # 还原窗口状态
+        self._restore_window_state()
         # ── 状态变量 ──────────────────────────────────────────────────────
         self._drag_pos = None  # 标题栏拖拽位置
         self._current_video_path: Optional[str] = None
@@ -1642,7 +1645,23 @@ class MainWindow(QMainWindow):
             )
 
     # ── 窗口关闭清理 ──────────────────────────────────────────────────────
+    def _restore_window_state(self) -> None:
+        """还原窗口位置、尺寸、最大化、分栏宽度"""
+        geo = self._settings.value("geometry")
+        if geo:
+            self.restoreGeometry(geo)
+        state = self._settings.value("windowState")
+        if state:
+            self.restoreState(state)
+
+    def _save_window_state(self) -> None:
+        """保存窗口位置、尺寸、最大化、分栏宽度"""
+        self._settings.setValue("geometry", self.saveGeometry())
+        self._settings.setValue("windowState", self.saveState())
+
+
     def closeEvent(self, event) -> None:
+        self._save_window_state()
         """窗口关闭时清理资源"""
 
         # 停止播放器
