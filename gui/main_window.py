@@ -49,8 +49,8 @@ from PySide6.QtWidgets import (
     QSlider,
 )
 from PySide6.QtGui import QFont, QColor, QAction, QIcon, QDesktopServices
-from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
-from PySide6.QtMultimediaWidgets import QVideoWidget
+import vlc
+
 
 # 导入核心模块
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -78,7 +78,7 @@ class MainWindow(QMainWindow):
     """
     主窗口，包含：
       • URL 输入与下载控制
-      • 视频播放器（QMediaPlayer + QVideoWidget）
+• 视频播放器（VLC embedded）
       • 字幕显示区
       • 导出按钮（SRT / TXT）
     """
@@ -463,7 +463,7 @@ class MainWindow(QMainWindow):
         self._loading_timer.timeout.connect(self._update_loading_text)
 
         # 视频播放控件 - 不设最小高度，让布局自动分配空间
-        self.video_widget = QVideoWidget()
+        self.video_widget = QWidget()
         self.video_widget.setStyleSheet("background-color: #000000;")
 
         # 视频栈布局（用于叠加 loading_label 和字幕）
@@ -670,18 +670,31 @@ class MainWindow(QMainWindow):
 
     # ── 媒体播放器初始化 ───────────────────────────────────────────────────
     def _setup_media_player(self) -> None:
-        """初始化 QMediaPlayer 和音频输出"""
+        """初始化 VLC 播放器"""
+        self._vlc_player = vlc.Instance().media_player_new()
+        self._vlc_prev_state = None
+        self._vlc_prev_media = None
 
-        # 注：禁用硬件解码的环境变量 QT_MULTIMEDIA_PREFER_SOFTWARE=1
-        # 已在 main.py 的 QApplication 创建前设置，此处无需重复。
+        # VLC 事件
+        ev = self._vlc_player.event_manager()
+        ev.event_attach(vlc.EventType.MediaPlayerPositionChanged, self._on_vlc_position_changed)
+        ev.event_attach(vlc.EventType.MediaPlayerLengthChanged, self._on_vlc_length_changed)
 
-        # 音频输出（Qt 6.2+ 必需）
-        self.audio_output = QAudioOutput()
-        self.audio_output.setVolume(0.8)
+        # 定期轮询（处理 Qt 事件循环外的状态）
+        self._vlc_timer = QTimer()
+        self._vlc_timer.timeout.connect(self._poll_vlc_state)
+        self._vlc_timer.start(100)
+        # 延迟到 widget 显示后设置 xwindow（否则 winId() 返回 0）
+        self.video_widget.showEvent = lambda e: self._vlc_player.set_xwindow(int(self.video_widget.winId())) or None
 
-        # 媒体播放器
+    def _on_vlc_position_changed(self, event) -> None:
+        """VLC position changed 事件"""
+        QTimer.singleShot(0, lambda: self._on_position_changed(self._vlc_player.get_time()))
 
-        # 错误处理
+    def _on_vlc_length_changed(self, event) -> None:
+        """VLC length changed 事件"""
+        QTimer.singleShot(0, lambda: self._on_duration_changed(self._vlc_player.get_length()))
+
 
     # ── 信号连接 ───────────────────────────────────────────────────────────
     def _connect_signals(self) -> None:
@@ -1132,7 +1145,7 @@ class MainWindow(QMainWindow):
                     pass
 
             # 如果视频未加载，先异步加载
-            if self._current_video_path and not self._vlc_player.get_media() is not None:
+            if self._current_video_path and not self._vlc_player.get_media():
                 self.status_label.setText("正在加载视频…")
                 self._show_loading()
                 # 强制刷新 UI，确保加载提示显示
