@@ -1200,6 +1200,7 @@ class MainWindow(QMainWindow):
 
         media_source = QUrl.fromLocalFile(file_path)
         logger.info("设置媒体源: %s", media_source.toString())
+        media = vlc.Media(file_path)
         self._vlc_player.set_media(media)
 
         # 启用播放控制
