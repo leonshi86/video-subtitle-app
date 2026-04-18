@@ -679,7 +679,8 @@ class MainWindow(QMainWindow):
     # ── 媒体播放器初始化 ───────────────────────────────────────────────────
     def _setup_media_player(self) -> None:
         """初始化 VLC 播放器"""
-        self._vlc_player = vlc.Instance().media_player_new()
+        self._vlc_instance = vlc.Instance("--no-xlib --no-spu --no-sub-autodetect-file")
+        self._vlc_player = self._vlc_instance.media_player_new()
         self._vlc_prev_state = None
         self._vlc_prev_media = None
 
@@ -692,8 +693,22 @@ class MainWindow(QMainWindow):
         self._vlc_timer = QTimer()
         self._vlc_timer.timeout.connect(self._poll_vlc_state)
         self._vlc_timer.start(100)
-        # 延迟到 widget 显示后设置 xwindow（否则 winId() 返回 0）
-        self.video_widget.showEvent = lambda e: self._vlc_player.set_xwindow(int(self.video_widget.winId())) or None
+
+        # 首次显示后绑定视频输出到内嵌 widget
+        self.video_widget.showEvent = lambda e: (self._bind_vlc_to_widget(), None)
+
+    def _bind_vlc_to_widget(self) -> None:
+        """将 VLC 视频输出绑定到 video_widget（内嵌播放，防止弹出独立窗口）"""
+        if not hasattr(self, "_vlc_player") or not self._vlc_player:
+            return
+        wid = int(self.video_widget.winId())
+        if wid == 0:
+            return
+        try:
+            self._vlc_player.set_hwnd(wid)
+            logger.info("VLC 视频已绑定到 widget (hwnd=%s)", wid)
+        except Exception as exc:
+            logger.warning("VLC set_hwnd 失败: %s", exc)
 
     def _on_vlc_position_changed(self, event) -> None:
         """VLC position changed 事件"""
@@ -1177,10 +1192,13 @@ class MainWindow(QMainWindow):
         self._show_loading()
         self.status_label.setText("正在加载视频…")
 
-        # 设置媒体源（用 file:/// URI）
-        media_source = QUrl.fromLocalFile(file_path)
-        logger.info("媒体源 URI: %s", media_source.toString())
+        # 设置媒体源
+        media = self._vlc_instance.media_new(file_path)
+        logger.info("加载媒体: %s", file_path)
         self._vlc_player.set_media(media)
+
+        # 重新绑定视频输出到内嵌 widget（防止弹出独立窗口）
+        self._bind_vlc_to_widget()
 
         # 启用播放控制
         self.play_btn.setEnabled(True)
@@ -1239,6 +1257,8 @@ class MainWindow(QMainWindow):
                 return
 
             # 转写全程不暂停（字幕全程同步）
+            # 播放前重新绑定视频输出到内嵌 widget
+            self._bind_vlc_to_widget()
             try:
                 self._vlc_player.play()
             except Exception as exc:
@@ -1637,6 +1657,9 @@ class MainWindow(QMainWindow):
         if self._vlc_player.get_state() == vlc.State.Playing:
             self._vlc_player.stop()
         self.play_btn.setText("▶ 播放")
+
+        # 重新绑定视频输出到内嵌 widget（防止弹出独立窗口）
+        self._bind_vlc_to_widget()
 
         # 取消正在进行的转写
         if self._transcribe_thread and self._transcribe_thread.isRunning():
