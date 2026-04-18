@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import sys
+import hashlib
 import json
 import time
 import logging
@@ -27,6 +28,7 @@ from PySide6.QtCore import (
     Signal,
     Slot,
     QSize,
+    QSettings,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -93,6 +95,8 @@ class MainWindow(QMainWindow):
         # ── 状态变量 ──────────────────────────────────────────────────────
         self._drag_pos = None  # 标题栏拖拽位置
         self._current_video_path: Optional[str] = None
+        self._download_title: Optional[str] = None
+        self._download_duration: Optional[float] = None
         self._pending_video_path: Optional[str] = None
         self._subtitle_entries: List[SubtitleEntry] = []
         self._current_subtitle_index: int = -1  # 当前高亮的字幕行号，-1 表示无
@@ -101,6 +105,7 @@ class MainWindow(QMainWindow):
         self._download_thread: Optional[QThread] = None
         self._transcribe_thread: Optional[QThread] = None
         self._auto_play_pending: bool = False
+        self._subtitle_panel_visible = True
         self._video_history: List[dict] = []  # 视频历史记录
 
         # ── 基础配置 ──────────────────────────────────────────────────────
@@ -550,13 +555,13 @@ class MainWindow(QMainWindow):
         right_layout.addWidget(video_container, stretch=4)
 
         # ── 字幕显示区 ────────────────────────────────────────────────
-        subtitle_panel = QWidget()
-        subtitle_panel.setStyleSheet("""
+        self.subtitle_panel = QWidget()
+        self.subtitle_panel.setStyleSheet("""
             background-color: #FFFFFF;
             border: 1px solid #FFFFFF;
             border-radius: 8px;
         """)
-        subtitle_layout = QVBoxLayout(subtitle_panel)
+        subtitle_layout = QVBoxLayout(self.subtitle_panel)
         subtitle_layout.setContentsMargins(12, 10, 12, 10)
         subtitle_layout.setSpacing(8)
 
@@ -597,7 +602,7 @@ class MainWindow(QMainWindow):
         self.transcribe_progress.setFixedHeight(6)
         subtitle_layout.addWidget(self.transcribe_progress)
 
-        right_layout.addWidget(subtitle_panel)
+        right_layout.addWidget(self.subtitle_panel)
         content_splitter.addWidget(right_panel)
         content_splitter.setSizes([240, 900])
 
@@ -723,7 +728,6 @@ class MainWindow(QMainWindow):
         self.history_clear_btn.clicked.connect(self._on_history_clear)
 
     # ── 下载逻辑 ───────────────────────────────────────────────────────────
-    @Slot()
     def _start_download(self) -> None:
         """启动下载任务（已存在则跳过，直接加载）"""
 
@@ -758,14 +762,12 @@ class MainWindow(QMainWindow):
         )
         self._download_thread.start()
 
-    @Slot(float)
     def _on_download_progress(self, progress: float) -> None:
         """更新下载进度"""
         pct = int(progress * 100)
         self.download_progress.setValue(pct)
         self.status_label.setText(f"正在下载… {pct}%")
 
-    @Slot(object)
     def _on_download_finished(self, result: DownloadResult) -> None:
         """下载完成回调（跨线程安全：UI操作全部通过 QTimer.singleShot 推送到主线程）"""
 
@@ -878,16 +880,96 @@ class MainWindow(QMainWindow):
 
         self._transcribe_thread.start()
 
-    @Slot(str)
-    def _on_text_segment(self, text: str) -> None:
-        """实时追加文字到字幕显示区"""
-        item = QListWidgetItem(text)
+    def _on_text_segment(self, text: str, start_sec: float = 0, end_sec: float = 0) -> None:
+        """实时追加并累积到 _subtitle_entries"""
+        if not text or not text.strip():
+            return
+        entry = SubtitleEntry(text=text.strip(), start_sec=start_sec, end_sec=end_sec)
+        self._subtitle_entries.append(entry)
+        item = QListWidgetItem(text.strip())
         self.subtitle_display.addItem(item)
         self.subtitle_display.scrollToItem(
             item, QAbstractItemView.ScrollHint.PositionAtBottom
         )
 
-    @Slot(list)
+
+    # ── 字幕时间轴均匀分配（.txt 字幕场景）──────────────────────
+    def _distribute_time_axis(self, total_sec: float) -> None:
+        if not self._subtitle_entries:
+            return
+        n = len(self._subtitle_entries)
+        for idx, entry in enumerate(self._subtitle_entries):
+            entry.start_sec = total_sec * idx / n
+            entry.end_sec = total_sec * (idx + 1) / n
+
+    # ── 字幕标点拆句（确保高亮索引与条目一一对应）────────────
+    def _expand_subtitle_entries(self) -> None:
+        if not self._subtitle_entries:
+            return
+        expanded = []
+        for entry in self._subtitle_entries:
+            segs = TranscriberWorker._split_by_punctuation(entry.text)
+            if len(segs) <= 1:
+                expanded.append(entry)
+            else:
+                total = max(0.01, entry.end_sec - entry.start_sec)
+                for k, seg in enumerate(segs):
+                    start = entry.start_sec + total * k / len(segs)
+                    end_s = entry.start_sec + total * (k + 1) / len(segs)
+                    expanded.append(SubtitleEntry(text=seg, start_sec=start, end_sec=end_s))
+        self._subtitle_entries = expanded
+
+    # ── 字幕缓存（流媒体场景）────────────────────────────────
+    def _cache_path(self, title: str, ext: str) -> str:
+        safe = hashlib.md5(title.encode("utf-8")).hexdigest()[:8]
+        return os.path.join("subtitle_cache", "{}_{}{}".format(safe, title[:20], ext))
+
+    def _try_load_cached(self, title: str) -> bool:
+        for ext in (".srt", ".txt"):
+            path = self._cache_path(title, ext)
+            if os.path.exists(path):
+                self.status_label.setText("字幕: 命中缓存 " + os.path.basename(path))
+                try:
+                    if ext == ".srt":
+                        entries = TranscriberWorker.parse_srt(open(path, encoding="utf-8-sig").read())
+                    else:
+                        entries = [SubtitleEntry(text=t.strip(), start_sec=0, end_sec=0)
+                                   for t in open(path, encoding="utf-8").readlines() if t.strip()]
+                    if entries:
+                        self._subtitle_entries = entries
+                        self._current_subtitle_index = -1
+                        self._populate_subtitle_list()
+                        self.export_srt_btn.setEnabled(True)
+                        self.export_txt_btn.setEnabled(True)
+                        logger.info("字幕缓存命中: %s", path)
+                        return True
+                except Exception as exc:
+                    logger.warning("字幕缓存解析失败: %s", exc)
+        return False
+
+    def _save_cached(self, title: str) -> None:
+        os.makedirs("subtitle_cache", exist_ok=True)
+        path = self._cache_path(title, ".srt")
+        def fmt(sec):
+            h, rem = divmod(int(sec), 3600)
+            m, s = divmod(rem, 60)
+            ms = int((sec - int(sec)) * 1000)
+            return "{:02d}:{:02d}:{:02d},{:03d}".format(h, m, s, ms)
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                for idx, e in enumerate(self._subtitle_entries):
+                    f.write(str(idx+1) + "\n" + fmt(e.start_sec) + " --> " + fmt(e.end_sec) + "\n" + e.text + "\n\n")
+            logger.info("字幕缓存写入: %s", path)
+        except Exception as exc:
+            logger.error("字幕缓存写入失败: %s", exc)
+
+    def _on_stream_done(self, file_path: str, title: str) -> None:
+        if self._try_load_cached(title):
+            self._load_video(file_path, skip_subtitle=True)
+            return
+        self._load_video(file_path)
+
+    # ── 转写回调 ──────────────────────────────────────────────
     def _on_transcribe_done(self, entries: List[SubtitleEntry]) -> None:
         """转写完成"""
 
@@ -904,6 +986,7 @@ class MainWindow(QMainWindow):
         self.status_label.setText(f"转写完成，共 {len(entries)} 条字幕")
 
         # 转写完成后用最终条目替换实时片段
+        self._expand_subtitle_entries()
         self._populate_subtitle_list()
 
         # 启用导出按钮
@@ -934,7 +1017,6 @@ class MainWindow(QMainWindow):
         # 字幕只在播放中显示，下载/转写完成后暂不显示（等用户点播放）
         self.current_subtitle_label.setVisible(False)
 
-    @Slot(str)
     def _on_transcribe_error(self, error: str) -> None:
         """转写出错"""
         if self._transcribe_thread:
@@ -1126,7 +1208,6 @@ class MainWindow(QMainWindow):
             # 无字幕，启动转写
             self._start_transcribe(file_path)
 
-    @Slot()
     def _toggle_playback(self) -> None:
         """切换播放/暂停"""
         from PySide6.QtWidgets import QApplication
@@ -1157,10 +1238,7 @@ class MainWindow(QMainWindow):
                 QTimer.singleShot(100, lambda: self._load_and_play())
                 return
 
-            # 播放前暂停转写，避免 CPU 争抢导致 UI 卡顿
-            if self._transcribe_thread and self._transcribe_thread.isRunning():
-                logger.info("播放前暂停转写线程")
-                self._transcribe_worker.pause()
+            # 转写全程不暂停（字幕全程同步）
             try:
                 self._vlc_player.play()
             except Exception as exc:
@@ -1232,26 +1310,24 @@ class MainWindow(QMainWindow):
         # 标记待播放
         self._auto_play_pending = True
 
-    @Slot()
     def _stop_playback(self) -> None:
         """停止播放"""
         self._vlc_player.stop()
         self.play_btn.setText("▶ 播放")
         # 隐藏当前字幕
         self.current_subtitle_label.setVisible(False)
-        # 停止后恢复转写
-        if self._transcribe_thread and self._transcribe_thread.isRunning():
-            logger.info("停止后恢复转写线程")
-            self._transcribe_worker.resume()
-
-    @Slot(int)
     def _seek_position(self, position: int) -> None:
         """跳转播放位置"""
         self._vlc_player.set_time(position)
 
-    @Slot(int)
     def _on_position_changed(self, position_ms: int) -> None:
-        """播放位置变化 → 更新字幕"""
+        """播放位置变化 → 更新字幕（80ms 节流）"""
+        now_ms = int(time.time() * 1000)
+        if not hasattr(self, "_pos_throttle_ts"):
+            self._pos_throttle_ts = 0
+        if now_ms - self._pos_throttle_ts < 80:
+            return
+        self._pos_throttle_ts = now_ms
 
         # 更新滑块
         if not self.position_slider.isSliderDown():
@@ -1288,10 +1364,13 @@ class MainWindow(QMainWindow):
             self.current_subtitle_label.setVisible(False)
             self._highlight_subtitle_row(-1)
 
-    @Slot(int)
     def _on_duration_changed(self, duration: int) -> None:
         """视频时长变化"""
         self.position_slider.setRange(0, duration)
+        dur_sec = duration / 1000.0
+        if self._subtitle_entries and all(e.start_sec == 0 and e.end_sec == 0 for e in self._subtitle_entries):
+            self._distribute_time_axis(dur_sec)
+            self._populate_subtitle_list()
 
     def _on_vlc_state_changed(self, new_state: vlc.State) -> None:
         if new_state == vlc.State.Playing:
@@ -1301,6 +1380,10 @@ class MainWindow(QMainWindow):
         elif new_state in (vlc.State.Stopped, vlc.State.Ended):
             self.play_btn.setText("▶ 播放")
             self.current_subtitle_label.setVisible(False)
+        # 保存字幕缓存
+        if self._current_video_path:
+            cache_title = getattr(self, "_download_title", None) or os.path.basename(self._current_video_path)
+            self._save_cached(cache_title)
             self._highlight_subtitle_row(-1)
         self._refresh_history_list()
 
@@ -1311,7 +1394,6 @@ class MainWindow(QMainWindow):
         logger.error("播放器错误: %s", msg)
 
     # ── 导出功能 ───────────────────────────────────────────────────────────
-    @Slot()
     def _export_srt(self) -> None:
         """导出 SRT 字幕"""
         if not self._subtitle_entries:
@@ -1324,7 +1406,6 @@ class MainWindow(QMainWindow):
             TranscriberWorker.export_srt(self._subtitle_entries, file_path)
             self.status_label.setText(f"已导出: {os.path.basename(file_path)}")
 
-    @Slot()
     def _export_txt(self) -> None:
         """导出纯文本"""
         if not self._subtitle_entries:
@@ -1545,7 +1626,6 @@ class MainWindow(QMainWindow):
 
             self.history_list.addItem(list_item)
 
-    @Slot(object)
     def _on_history_item_double_clicked(self, item) -> None:
         """双击历史列表项 → 切换视频"""
         file_path = item.data(Qt.ItemDataRole.UserRole)
@@ -1577,7 +1657,6 @@ class MainWindow(QMainWindow):
 
         QTimer.singleShot(100, lambda: self._load_and_play())
 
-    @Slot()
     def _on_history_clear(self) -> None:
         """清空历史记录"""
         reply = QMessageBox.question(
@@ -1661,8 +1740,8 @@ class MainWindow(QMainWindow):
 
 
     def closeEvent(self, event) -> None:
-        self._save_window_state()
         """窗口关闭时清理资源"""
+        self._save_window_state()
 
         # 停止播放器
         self._vlc_player.stop()
