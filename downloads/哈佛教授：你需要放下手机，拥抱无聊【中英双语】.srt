@@ -1,0 +1,783 @@
+﻿1
+00:00:00,000 --> 00:00:01,311
+You need to be bored.
+
+2
+00:00:01,311 --> 00:00:02,996
+You will have less meaning,
+
+3
+00:00:02,996 --> 00:00:05,680
+and you will be more depressed if you never
+
+4
+00:00:05,680 --> 00:00:06,567
+are bored.
+
+5
+00:00:06,567 --> 00:00:07,188
+I mean,
+
+6
+00:00:07,188 --> 00:00:09,228
+it couldn't be clearer.
+
+7
+00:00:09,228 --> 00:00:13,840
+Let me give you the good side of boredom in general.
+
+8
+00:00:14,720 --> 00:00:20,260
+Boredom is a tendency for us to not be occupied otherwise cognitively,
+
+9
+00:00:20,260 --> 00:00:22,080
+which switches over our
+
+10
+00:00:22,080 --> 00:00:26,869
+thinking system to use a part of our brain that's called the default mode network.
+
+11
+00:00:26,869 --> 00:00:27,920
+That sounds fancy.
+
+12
+00:00:27,920 --> 00:00:28,764
+It's really not.
+
+13
+00:00:28,764 --> 00:00:32,880
+The default mode network is a bunch of structures in your brain that switch on
+
+14
+00:00:32,880 --> 00:00:35,409
+when you don't have anything else to think about.
+
+15
+00:00:35,409 --> 00:00:35,564
+So,
+
+16
+00:00:35,564 --> 00:00:36,699
+you forgot your phone,
+
+17
+00:00:36,699 --> 00:00:37,680
+you're sitting in a
+
+18
+00:00:37,680 --> 00:00:38,098
+light,
+
+19
+00:00:38,098 --> 00:00:38,934
+for example.
+
+20
+00:00:38,934 --> 00:00:42,139
+That's when your default mode network goes on.
+
+21
+00:00:42,139 --> 00:00:43,324
+We don't like it.
+
+22
+00:00:43,324 --> 00:00:44,160
+My colleague
+
+23
+00:00:44,160 --> 00:00:46,699
+in the psychology department here at Harvard,
+
+24
+00:00:46,699 --> 00:00:47,376
+Dan Gilbert,
+
+25
+00:00:47,376 --> 00:00:49,520
+he did experiments where people had to
+
+26
+00:00:49,520 --> 00:00:52,918
+sit in a room for 15 minutes with instructions to do absolutely nothing,
+
+27
+00:00:52,918 --> 00:00:54,240
+and there was nothing in the
+
+28
+00:00:54,240 --> 00:00:58,196
+room to do except there was a button in front of them that they could push,
+
+29
+00:00:58,196 --> 00:00:59,040
+and if they did,
+
+30
+00:00:59,040 --> 00:01:02,073
+they gave themselves a painful electric shock.
+
+31
+00:01:02,073 --> 00:01:04,117
+Sit there bored or get a shock.
+
+32
+00:01:04,117 --> 00:01:05,040
+A big majority
+
+33
+00:01:05,040 --> 00:01:08,338
+of the participants gave themselves shocks instead of thinking about nothing.
+
+34
+00:01:08,338 --> 00:01:09,280
+We don't like boredom.
+
+35
+00:01:09,920 --> 00:01:11,129
+Boredom's terrible.
+
+36
+00:01:11,129 --> 00:01:12,530
+Why is boredom so bad?
+
+37
+00:01:12,530 --> 00:01:12,848
+Well,
+
+38
+00:01:12,848 --> 00:01:15,840
+because the default mode network makes us think
+
+39
+00:01:15,840 --> 00:01:18,246
+about things that might be kind of uncomfortable.
+
+40
+00:01:18,246 --> 00:01:19,670
+When you think about nothing,
+
+41
+00:01:19,670 --> 00:01:20,800
+while your mind wanders
+
+42
+00:01:20,800 --> 00:01:21,634
+and thinks about,
+
+43
+00:01:21,634 --> 00:01:22,222
+for example,
+
+44
+00:01:22,222 --> 00:01:24,085
+big questions of meaning in your life.
+
+45
+00:01:24,085 --> 00:01:25,213
+What does my life mean?
+
+46
+00:01:25,213 --> 00:01:25,360
+You
+
+47
+00:01:25,360 --> 00:01:26,966
+go to kind of uncomfortable,
+
+48
+00:01:26,966 --> 00:01:29,261
+existential questions when you're bored.
+
+49
+00:01:29,261 --> 00:01:31,040
+That turns out to be incredibly
+
+50
+00:01:31,040 --> 00:01:32,552
+important and incredibly good.
+
+51
+00:01:32,552 --> 00:01:36,080
+One of the reasons we have such an explosion of depression and anxiety
+
+52
+00:01:36,080 --> 00:01:40,713
+in our society today is because people actually don't know the meaning of their lives,
+
+53
+00:01:40,713 --> 00:01:41,360
+much less so
+
+54
+00:01:41,360 --> 00:01:42,859
+in previous generations.
+
+55
+00:01:42,859 --> 00:01:44,295
+Tons of data show this,
+
+56
+00:01:44,295 --> 00:01:45,294
+and furthermore,
+
+57
+00:01:45,294 --> 00:01:46,730
+we're not even looking.
+
+58
+00:01:46,730 --> 00:01:47,230
+Why not?
+
+59
+00:01:48,050 --> 00:01:49,831
+I'll tell you why not.
+
+60
+00:01:49,831 --> 00:01:53,231
+We figured out a way to eliminate boredom.
+
+61
+00:01:53,231 --> 00:01:54,850
+We've enabled almost
+
+62
+00:01:54,850 --> 00:01:59,203
+completely to shut off the default mode network in our brains.
+
+63
+00:01:59,203 --> 00:01:59,483
+How?
+
+64
+00:01:59,483 --> 00:02:01,730
+The answer is that thing in your
+
+65
+00:02:01,730 --> 00:02:02,926
+pocket with the screen,
+
+66
+00:02:02,926 --> 00:02:06,930
+which you take out even when you're standing on the street corner waiting for
+
+67
+00:02:06,930 --> 00:02:08,732
+the light to change is like,
+
+68
+00:02:08,732 --> 00:02:11,371
+I might have to wait here for 15 seconds.
+
+69
+00:02:11,371 --> 00:02:12,594
+What are you doing?
+
+70
+00:02:12,594 --> 00:02:12,980
+You're
+
+71
+00:02:12,980 --> 00:02:14,913
+actually trying to not be bored because 
+
+72
+00:02:14,913 --> 00:02:16,847
+the default mode network is mildly uncom
+
+73
+00:02:16,847 --> 00:02:17,620
+fortable because
+
+74
+00:02:17,620 --> 00:02:20,498
+it sends you to the types of questions that you can't get your mind around.
+
+75
+00:02:20,498 --> 00:02:21,380
+You can't get your arms
+
+76
+00:02:21,380 --> 00:02:21,849
+around.
+
+77
+00:02:21,849 --> 00:02:22,183
+Well,
+
+78
+00:02:22,183 --> 00:02:23,590
+that's a big problem.
+
+79
+00:02:23,590 --> 00:02:24,192
+That's a,
+
+80
+00:02:24,192 --> 00:02:26,201
+that's a doom loop of meaning.
+
+81
+00:02:26,201 --> 00:02:27,540
+If every time you're
+
+82
+00:02:27,540 --> 00:02:28,219
+slightly bored,
+
+83
+00:02:28,219 --> 00:02:29,305
+you pull out your phone,
+
+84
+00:02:29,305 --> 00:02:32,020
+it's going to get harder and harder for you to find meaning,
+
+85
+00:02:32,020 --> 00:02:38,150
+and that's the recipe for depression and anxiety and a sense of hollowness,
+
+86
+00:02:38,150 --> 00:02:38,641
+which,
+
+87
+00:02:38,641 --> 00:02:39,540
+by the way,
+
+88
+00:02:39,540 --> 00:02:41,493
+are all through the roof.
+
+89
+00:02:41,493 --> 00:02:42,196
+I get it.
+
+90
+00:02:42,196 --> 00:02:44,306
+You don't want to be bored.
+
+91
+00:02:44,306 --> 00:02:45,946
+You need to be bored.
+
+92
+00:02:45,946 --> 00:02:47,040
+Be bored more.
+
+93
+00:02:47,680 --> 00:02:48,122
+Tomorrow,
+
+94
+00:02:48,122 --> 00:02:50,872
+when you go to the gym in the morning after you wake up,
+
+95
+00:02:50,872 --> 00:02:51,952
+don't take your phone.
+
+96
+00:02:51,952 --> 00:02:52,640
+Can you handle
+
+97
+00:02:52,640 --> 00:02:52,828
+it?
+
+98
+00:02:52,828 --> 00:02:56,094
+Not listening to a podcast while you're working out?
+
+99
+00:02:56,094 --> 00:02:57,601
+Just being in your head.
+
+100
+00:02:57,601 --> 00:02:58,480
+I promise you,
+
+101
+00:02:58,480 --> 00:03:01,858
+you'll have your most interesting ideas while you're working out without devices.
+
+102
+00:03:01,858 --> 00:03:02,400
+It's probably
+
+103
+00:03:02,400 --> 00:03:04,633
+been a long time since you've done that.
+
+104
+00:03:04,633 --> 00:03:05,806
+Commute with nothing,
+
+105
+00:03:05,806 --> 00:03:06,867
+not even the radio.
+
+106
+00:03:06,867 --> 00:03:07,760
+Can you do that?
+
+107
+00:03:08,480 --> 00:03:15,920
+Start getting better at periods that are 15 minutes and longer of boredom and watch your life change.
+
+108
+00:03:15,920 --> 00:03:16,436
+Number one,
+
+109
+00:03:16,436 --> 00:03:19,013
+you'll be less bored with ordinary things in your life.
+
+110
+00:03:19,013 --> 00:03:20,560
+If you get better at the skill of
+
+111
+00:03:20,560 --> 00:03:20,867
+boredom,
+
+112
+00:03:20,867 --> 00:03:22,213
+you'll be less bored with your job.
+
+113
+00:03:22,213 --> 00:03:23,942
+You'll be less bored with your relationships.
+
+114
+00:03:23,942 --> 00:03:24,480
+You'll be less
+
+115
+00:03:24,480 --> 00:03:27,172
+bored with the things that are going on around you.
+
+116
+00:03:27,172 --> 00:03:28,280
+But more importantly,
+
+117
+00:03:28,280 --> 00:03:29,600
+you'll start digging into
+
+118
+00:03:29,600 --> 00:03:32,794
+the biggest questions in your life,
+
+119
+00:03:32,794 --> 00:03:33,524
+purpose,
+
+120
+00:03:33,524 --> 00:03:34,254
+meaning,
+
+121
+00:03:34,254 --> 00:03:35,166
+coherence,
+
+122
+00:03:35,166 --> 00:03:36,352
+significance.
+
+123
+00:03:36,352 --> 00:03:37,630
+And who knows?
+
+124
+00:03:38,270 --> 00:03:40,021
+You might just get happier.
+
+125
+00:03:40,021 --> 00:03:41,772
+People ask me all the time,
+
+126
+00:03:41,772 --> 00:03:44,560
+is the doctor taking his own prescriptions?
+
+127
+00:03:44,560 --> 00:03:45,746
+And the answer is yes.
+
+128
+00:03:45,746 --> 00:03:45,961
+Yes,
+
+129
+00:03:45,961 --> 00:03:46,231
+I am.
+
+130
+00:03:46,231 --> 00:03:49,680
+I'm prone to the same pathologies as anybody else because I have
+
+131
+00:03:49,680 --> 00:03:51,400
+the same brain chemistry as everybody else.
+
+132
+00:03:51,400 --> 00:03:52,600
+So what do I do to fight that?
+
+133
+00:03:52,600 --> 00:03:53,320
+And the answer is,
+
+134
+00:03:53,320 --> 00:03:53,520
+well,
+
+135
+00:03:53,520 --> 00:03:55,371
+I do a number of things.
+
+136
+00:03:55,371 --> 00:03:59,458
+I have no device policy after seven in the afternoon.
+
+137
+00:03:59,458 --> 00:04:00,460
+I don't sleep
+
+138
+00:04:00,460 --> 00:04:01,494
+with my phone.
+
+139
+00:04:01,494 --> 00:04:07,180
+We don't have devices when we have meals in my family because we're there for
+
+140
+00:04:07,180 --> 00:04:07,907
+each other.
+
+141
+00:04:07,907 --> 00:04:10,815
+We're not there for people who aren't there.
+
+142
+00:04:10,815 --> 00:04:11,211
+Three,
+
+143
+00:04:11,211 --> 00:04:13,260
+I have regular social media and
+
+144
+00:04:13,260 --> 00:04:14,403
+screen cleanses,
+
+145
+00:04:14,403 --> 00:04:18,331
+where I don't use my device for longer periods of time.
+
+146
+00:04:18,331 --> 00:04:19,260
+First is like
+
+147
+00:04:20,430 --> 00:04:23,555
+children screaming in my head because that's how you know,
+
+148
+00:04:23,555 --> 00:04:24,579
+dopamine is saying,
+
+149
+00:04:24,579 --> 00:04:25,333
+get the phone,
+
+150
+00:04:25,333 --> 00:04:25,710
+get the
+
+151
+00:04:26,350 --> 00:04:26,770
+phone,
+
+152
+00:04:26,770 --> 00:04:27,960
+that's addiction.
+
+153
+00:04:27,960 --> 00:04:33,070
+But it calms down and I feel better and I feel sort of blessed by the end
+
+154
+00:04:33,070 --> 00:04:33,655
+and you know,
+
+155
+00:04:33,655 --> 00:04:37,390
+I pick the phone up by the end because I have to check my emails and I have to be a
+
+156
+00:04:37,390 --> 00:04:40,177
+a normal functioning connected person in the world.
+
+157
+00:04:40,177 --> 00:04:42,910
+But it does remind me that my life doesn't have to
+
+158
+00:04:42,910 --> 00:04:44,548
+revolve around these devices.
+
+159
+00:04:44,548 --> 00:04:46,072
+These protocols are really,
+
+160
+00:04:46,072 --> 00:04:48,670
+really helpful and I recommend them to anybody
+
+161
+00:04:48,670 --> 00:04:49,465
+and everybody.
+
+162
+00:04:49,465 --> 00:04:51,055
+Don't sleep with your phone,
+
+163
+00:04:51,055 --> 00:04:52,417
+no phone stirring meals,
+
+164
+00:04:52,417 --> 00:04:53,950
+regular social media fasts,
+
+165
+00:04:54,670 --> 00:04:55,629
+you'll get better.
+
+166
+00:04:55,629 --> 00:04:57,866
+People worry that if they do these things,
+
+167
+00:04:57,866 --> 00:04:59,570
+they're going to miss something.
+
+168
+00:04:59,570 --> 00:05:00,873
+They're ways that you can remedy that.
+
+169
+00:05:00,873 --> 00:05:02,930
+One of the things that you can do is you can have your phone
+
+170
+00:05:02,930 --> 00:05:03,097
+on.
+
+171
+00:05:03,097 --> 00:05:08,210
+You're just not looking at it and there's only one or two numbers that can reach you in case
+
+172
+00:05:08,210 --> 00:05:09,001
+of emergencies.
+
+173
+00:05:09,001 --> 00:05:10,004
+Phones can do that,
+
+174
+00:05:10,004 --> 00:05:10,584
+by the way.
+
+175
+00:05:10,584 --> 00:05:12,326
+If you don't know how to do that,
+
+176
+00:05:12,326 --> 00:05:13,170
+ask your kid but
+
+177
+00:05:13,170 --> 00:05:15,626
+don't use emergencies and it's an excuse.
+
+178
+00:05:15,626 --> 00:05:18,082
+Here's something that's not an emergency.
+
+179
+00:05:18,082 --> 00:05:18,980
+What's going on
+
+180
+00:05:18,980 --> 00:05:19,741
+on Twitter?
+
+181
+00:05:19,741 --> 00:05:21,402
+That's not an emergency.
+
+182
+00:05:21,402 --> 00:05:22,164
+Not answer,
+
+183
+00:05:22,164 --> 00:05:22,718
+nothing.
+
+184
+00:05:22,718 --> 00:05:23,963
+It doesn't matter.
+
+185
+00:05:23,963 --> 00:05:25,140
+The news can wait
+
+186
+00:05:25,140 --> 00:05:25,722
+seriously.
+
+187
+00:05:25,722 --> 00:05:30,551
+Your grandparents didn't know it was going on every single second in Washington DC.
+
+188
+00:05:30,551 --> 00:05:30,900
+You're
+
+189
+00:05:31,860 --> 00:05:33,550
+killing yourself with this stuff.
+
+190
+00:05:33,550 --> 00:05:34,522
+Are you kidding me?
+
+191
+00:05:34,522 --> 00:05:35,393
+It's bad for you.
+
+192
+00:05:35,393 --> 00:05:36,980
+So let me say it straight to my
+
+193
+00:05:36,980 --> 00:05:37,870
+kids.
+
+194
+00:05:37,870 --> 00:05:41,610
+Put down your phones.
+
+195
+00:05:41,610 --> 00:05:47,843
+You need more meaning in your life.
+
+196
+00:05:47,843 --> 00:05:49,980
+And so do I.

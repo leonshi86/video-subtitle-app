@@ -19,6 +19,9 @@ import gc
 import time
 import logging
 import traceback
+import tempfile
+import shutil
+import subprocess
 from dataclasses import dataclass
 from typing import Optional, Callable, List
 
@@ -79,6 +82,8 @@ class TranscriberWorker(QObject):
 
         self._model: Optional[WhisperModel] = None
         self._audio_path: Optional[str] = None
+        self._input_headers: dict = {}
+        self._prefer_cpp: bool = False
         self._is_cancelled = False
         self._is_paused = False
 
@@ -110,17 +115,27 @@ class TranscriberWorker(QObject):
         return result
 
     # ── 公开 API ──────────────────────────────────────────────────────────
-    def transcribe(self, audio_path: str) -> None:
+    def transcribe(
+        self,
+        audio_path: str,
+        input_headers: Optional[dict] = None,
+        prefer_cpp: bool = False,
+    ) -> None:
         """
         触发异步转写（会在线程中执行）。
         完成后发射 transcription_done(error=None) 或 transcription_error。
         """
         self._audio_path = audio_path
+        self._input_headers = dict(input_headers or {})
+        self._prefer_cpp = prefer_cpp
         self._is_cancelled = False
         self._is_paused = False
         try:
-            self._load_model()
-            self._do_transcribe()
+            if self._prefer_cpp and self._can_use_whisper_cpp():
+                self._do_transcribe_with_cpp()
+            else:
+                self._load_model()
+                self._do_transcribe()
         except Exception as exc:
             logger.exception("转写失败")
             self.transcription_error.emit(f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}")
@@ -182,7 +197,9 @@ class TranscriberWorker(QObject):
         assert self._audio_path is not None, "音频路径为空"
 
         audio_path = self._audio_path
+        input_headers = dict(self._input_headers or {})
         del self._audio_path   # 提前释放引用
+        self._input_headers = {}
 
         # ── 参数说明 ────────────────────────────────────────────────────
         # beam_size          → 束搜索宽度，越大越准但越慢；CPU 下建议 1-3
@@ -198,16 +215,23 @@ class TranscriberWorker(QObject):
         logger.info("开始转写音频文件: %s", audio_path)
 
         # ── 预处理：用 ffmpeg 提取纯音频（兼容各种容器格式） ──────────
-        import subprocess, tempfile
         _audio_path = audio_path
         if not audio_path.lower().endswith((".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac")):
             _tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
             _tmp.close()
             _audio_path = _tmp.name
             try:
+                ffmpeg_cmd = ["ffmpeg", "-y"]
+                if input_headers:
+                    header_lines = "".join(f"{k}: {v}\r\n" for k, v in input_headers.items() if v)
+                    if header_lines:
+                        ffmpeg_cmd.extend(["-headers", header_lines])
+                ffmpeg_cmd.extend([
+                    "-i", audio_path, "-vn", "-acodec", "pcm_s16le",
+                    "-ar", "16000", "-ac", "1", _audio_path
+                ])
                 result = subprocess.run(
-                    ["ffmpeg", "-y", "-i", audio_path, "-vn", "-acodec", "pcm_s16le",
-                     "-ar", "16000", "-ac", "1", _audio_path],
+                    ffmpeg_cmd,
                     capture_output=True, text=True, encoding="utf-8", errors="replace",
                     timeout=120,
                 )
@@ -321,6 +345,134 @@ class TranscriberWorker(QObject):
         gc.collect()
 
         logger.info("转写完成，共 %d 条字幕", len(entries))
+        self.progress_updated.emit(1.0)
+        self.transcription_done.emit(entries)
+
+    def _can_use_whisper_cpp(self) -> bool:
+        """检测 whisper.cpp CLI 是否可用。"""
+        exe = self._get_whisper_cli_path()
+        model = self._get_whisper_model_path()
+        return bool(exe and model and os.path.isfile(exe) and os.path.isfile(model))
+
+    @staticmethod
+    def _get_whisper_cli_path() -> Optional[str]:
+        candidates = [
+            os.environ.get("WHISPER_CPP_CLI", ""),
+            r"D:\whisper\Release\whisper-cli.exe",
+        ]
+        for p in candidates:
+            if p and os.path.isfile(p):
+                return p
+        return None
+
+    @staticmethod
+    def _get_whisper_model_path() -> Optional[str]:
+        candidates = [
+            os.environ.get("WHISPER_CPP_MODEL", ""),
+            r"D:\whisper\models\ggml-small.bin",
+        ]
+        for p in candidates:
+            if p and os.path.isfile(p):
+                return p
+        return None
+
+    @staticmethod
+    def _build_ffmpeg_headers_arg(headers: dict) -> str:
+        return "".join(f"{k}: {v}\r\n" for k, v in headers.items() if v)
+
+    def _do_transcribe_with_cpp(self) -> None:
+        """用 whisper.cpp 子进程转写，降低主进程 CPU 压力。"""
+        assert self._audio_path is not None, "音频路径为空"
+        audio_path = self._audio_path
+        input_headers = dict(self._input_headers or {})
+        self._audio_path = None
+        self._input_headers = {}
+
+        cli_path = self._get_whisper_cli_path()
+        model_path = self._get_whisper_model_path()
+        if not cli_path or not model_path:
+            raise RuntimeError("whisper.cpp 不可用，请检查 D:\\whisper 或环境变量 WHISPER_CPP_*")
+
+        tmp_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+        tmp_wav.close()
+        wav_path = tmp_wav.name
+
+        # 1) ffmpeg 提取 16k 单声道 wav（参考 transcribe_with_cpp）
+        ffmpeg_cmd = ["ffmpeg", "-y"]
+        header_lines = self._build_ffmpeg_headers_arg(input_headers)
+        if header_lines:
+            ffmpeg_cmd.extend(["-headers", header_lines])
+        ffmpeg_cmd.extend([
+            "-i", audio_path,
+            "-ar", "16000",
+            "-ac", "1",
+            "-c:a", "pcm_s16le",
+            wav_path,
+        ])
+
+        ffmpeg_res = subprocess.run(
+            ffmpeg_cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+        )
+        if ffmpeg_res.returncode != 0:
+            raise RuntimeError(f"ffmpeg 预处理失败: {ffmpeg_res.stderr[:300]}")
+        self.progress_updated.emit(0.1)
+
+        # 2) whisper.cpp 输出 SRT，便于播放器时间同步
+        out_prefix = tempfile.NamedTemporaryFile(suffix="_whisper_cpp", delete=False)
+        out_prefix.close()
+        os.unlink(out_prefix.name)
+        out_prefix = out_prefix.name
+        srt_path = out_prefix + ".srt"
+
+        cpu_count = os.cpu_count() or 4
+        threads = str(max(1, min(4, cpu_count // 2)))
+        language = self.language or "auto"
+        cmd = [
+            cli_path,
+            "-m", model_path,
+            "-l", language,
+            "-t", threads,
+            "-f", wav_path,
+            "-of", out_prefix,
+            "-osrt",
+        ]
+
+        creationflags = 0
+        if os.name == "nt":
+            creationflags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+
+        run_res = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=creationflags,
+            timeout=3600,
+        )
+
+        try:
+            if os.path.exists(wav_path):
+                os.unlink(wav_path)
+        except OSError:
+            pass
+
+        if run_res.returncode != 0:
+            raise RuntimeError(f"whisper.cpp 失败: {run_res.stderr[:300]}")
+        if not os.path.isfile(srt_path):
+            raise RuntimeError("whisper.cpp 未生成 SRT 文件")
+
+        entries = self.parse_srt(srt_path)
+        try:
+            os.unlink(srt_path)
+        except OSError:
+            pass
+
         self.progress_updated.emit(1.0)
         self.transcription_done.emit(entries)
 

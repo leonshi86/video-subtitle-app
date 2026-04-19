@@ -20,6 +20,9 @@ import logging
 import subprocess
 import time
 import unicodedata
+import urllib.parse
+import urllib.request
+import urllib.error
 from pathlib import Path
 from typing import Optional, List, Callable
 from dataclasses import dataclass
@@ -308,15 +311,29 @@ class DownloaderWorker(QObject):
         if os.path.exists(filepath_file):
             try:
                 with open(filepath_file, "r", encoding="utf-8") as f:
-                    filepath = f.read().strip()
+                    raw_path = f.read().strip()
                 os.remove(filepath_file)
-                logger.info("路径文件读取成功: %s", filepath)
-            except Exception:
-                pass
+                # ── 修复：yt-dlp 可能返回 "NA" 或 "N/A" 等无效值 ────
+                if not raw_path or raw_path.upper() in ("NA", "N/A", "NONE", "NULL", ""):
+                    logger.warning("yt-dlp 返回无效路径: %r，将回退到目录扫描", raw_path)
+                    filepath = None
+                elif os.path.isfile(raw_path):
+                    filepath = raw_path
+                    logger.info("路径文件读取成功: %s", filepath)
+                else:
+                    logger.warning("路径文件不存在: %s，将回退到目录扫描", raw_path)
+                    filepath = None
+            except Exception as exc:
+                logger.warning("读取路径文件失败: %s", exc)
 
         # 回退：目录里找最新媒体文件（不限制时间，覆盖"文件已存在"场景）
         if not filepath:
+            logger.info("回退到目录扫描查找最新文件: %s", self.output_dir)
             filepath = self._find_latest_file(self.output_dir)
+            if filepath:
+                logger.info("目录扫描找到文件: %s", filepath)
+            else:
+                logger.warning("目录扫描也未找到文件")
 
         if not filepath:
             return DownloadResult(
@@ -336,17 +353,24 @@ class DownloaderWorker(QObject):
 
     def _find_latest_file(self, directory: str) -> Optional[str]:
         """在目录中找到最新的视频/音频文件"""
-        extensions = {".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".opus", ".flac"}
+        extensions = {".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".opus", ".flac", ".wav", ".aac"}
         try:
+            dir_path = Path(directory)
+            if not dir_path.exists():
+                logger.warning("下载目录不存在: %s", directory)
+                return None
             files = [
-                f for f in Path(directory).iterdir()
-                if f.is_file() and f.suffix.lower() in extensions
+                f for f in dir_path.iterdir()
+                if f.is_file() and f.suffix.lower() in extensions and not f.name.startswith('_')
             ]
             if files:
                 latest = max(files, key=lambda f: f.stat().st_mtime)
+                logger.info("找到最新文件: %s (%s)", latest.name, latest.stat().st_mtime)
                 return str(latest.resolve())
-        except Exception:
-            pass
+            else:
+                logger.warning("目录中无媒体文件: %s", directory)
+        except Exception as exc:
+            logger.warning("扫描目录失败: %s", exc)
         return None
 
 
@@ -409,6 +433,278 @@ def fetch_video_info(url: str, proxy: Optional[str] = None) -> dict:
         "uploader": data.get("uploader", ""),
         "formats": formats,
     }
+
+
+def fetch_stream_info(url: str, proxy: Optional[str] = None) -> dict:
+    """
+    获取可直接播放的流媒体信息（不下载）。
+
+    返回格式：
+    {
+        "title": str,
+        "duration": float,
+        "stream_url": str,
+        "http_headers": dict,
+    }
+    """
+    base_cmd = [
+        "yt-dlp",
+        "--no-playlist",
+        "--dump-json",
+    ]
+    format_fallbacks = [
+        None,                # 自动选择（最稳妥）
+        "best",
+        "b/best",            # 兼容部分站点的 progressive 流
+        "bv*+ba/b",          # 最后回退
+    ]
+    if proxy:
+        base_cmd.extend(["--proxy", proxy])
+
+    last_error = ""
+    info_data = None
+    for fmt in format_fallbacks:
+        cmd = list(base_cmd)
+        if fmt:
+            cmd.extend(["-f", fmt])
+        cmd.append(url)
+
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if result.returncode == 0:
+            try:
+                info_data = json.loads(result.stdout)
+                break
+            except json.JSONDecodeError:
+                last_error = "JSON 解析失败，未获取到完整流信息"
+                continue
+        last_error = result.stderr.strip() or f"命令失败: {' '.join(cmd)}"
+
+    if not info_data:
+        raise RuntimeError(f"yt-dlp 错误: {last_error or '未能解析流媒体信息'}")
+
+    title = info_data.get("title") or info_data.get("fulltitle") or "Bilibili 视频"
+    duration = float(info_data.get("duration") or 0.0)
+    stream_url = info_data.get("url") or ""
+    http_headers = info_data.get("http_headers") or {}
+
+    # 某些格式下 url 在 requested_formats 里，优先选含视频轨的地址
+    if not stream_url:
+        req_fmts = info_data.get("requested_formats") or []
+        for fmt in req_fmts:
+            if fmt.get("vcodec", "none") != "none" and fmt.get("url"):
+                stream_url = fmt.get("url")
+                break
+        if not stream_url and req_fmts:
+            stream_url = req_fmts[0].get("url", "")
+
+    if not stream_url:
+        raise RuntimeError("未获取到可播放流地址")
+
+    return {
+        "title": title,
+        "duration": duration,
+        "stream_url": stream_url,
+        "http_headers": http_headers,
+    }
+
+
+def _parse_duration_to_seconds(duration_str: str) -> float:
+    """将 yt-dlp 的时长文本（HH:MM:SS / MM:SS / SS）转为秒数。"""
+    try:
+        parts = duration_str.split(":")
+        values = [int(p) for p in parts]
+    except Exception:
+        return 0.0
+
+    if len(values) == 3:
+        h, m, s = values
+        return float(h * 3600 + m * 60 + s)
+    if len(values) == 2:
+        m, s = values
+        return float(m * 60 + s)
+    if len(values) == 1:
+        return float(values[0])
+    return 0.0
+
+
+def fetch_bilibili_stream_info(url_or_bvid: str) -> dict:
+    """
+    使用 B 站官方接口获取可播放地址与请求头。
+
+    返回格式：
+    {
+        "title": str,
+        "duration": float,
+        "stream_url": str,
+        "http_headers": dict,
+        "stream_type": str,      # hls / direct
+        "expires_at": int,       # Unix 时间戳，0 表示未知
+        "bvid": str,
+        "cid": int,
+    }
+    """
+    bvid = _extract_bvid(url_or_bvid)
+    if not bvid:
+        raise RuntimeError("无法识别 BV 号，请输入有效的 B 站链接或 BV 号")
+
+    ua = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36"
+    )
+    referer = f"https://www.bilibili.com/video/{bvid}"
+    base_headers = {
+        "User-Agent": ua,
+        "Referer": referer,
+        "Origin": "https://www.bilibili.com",
+    }
+
+    view_url = (
+        "https://api.bilibili.com/x/web-interface/view?"
+        + urllib.parse.urlencode({"bvid": bvid})
+    )
+    view_data = _http_get_json(view_url, base_headers)
+    if int(view_data.get("code", -1)) != 0:
+        raise RuntimeError(f"获取视频信息失败: {view_data.get('message', '未知错误')}")
+
+    data = view_data.get("data") or {}
+    title = data.get("title") or bvid
+    duration = float(data.get("duration") or 0.0)
+    cid = data.get("cid")
+    if not cid:
+        pages = data.get("pages") or []
+        if pages:
+            cid = pages[0].get("cid")
+    if not cid:
+        raise RuntimeError("未获取到 cid，无法请求播放地址")
+
+    # 优先尝试 HLS（m3u8），拿不到再回退普通直链
+    play_data_hls = _fetch_bili_playurl_json(bvid, int(cid), fnval=16, headers=base_headers)
+    hls_url = _pick_m3u8_url(play_data_hls)
+
+    play_data = play_data_hls
+    stream_url = hls_url
+    stream_type = "hls" if hls_url else "direct"
+    if not stream_url:
+        play_data = _fetch_bili_playurl_json(bvid, int(cid), fnval=0, headers=base_headers)
+        stream_url = _pick_any_playable_url(play_data)
+    if not stream_url:
+        play_data = _fetch_bili_playurl_json(bvid, int(cid), fnval=4048, headers=base_headers)
+        stream_url = _pick_any_playable_url(play_data)
+    if not stream_url:
+        raise RuntimeError("未获取到可播放地址")
+
+    expires_at = _extract_expire_timestamp(stream_url)
+    return {
+        "title": title,
+        "duration": duration,
+        "stream_url": stream_url,
+        "http_headers": base_headers,
+        "stream_type": stream_type,
+        "expires_at": expires_at,
+        "bvid": bvid,
+        "cid": int(cid),
+    }
+
+
+def _extract_bvid(url_or_bvid: str) -> Optional[str]:
+    text = (url_or_bvid or "").strip()
+    m = re.search(r"(BV[0-9A-Za-z]{10})", text)
+    if m:
+        return m.group(1)
+    return None
+
+
+def _http_get_json(url: str, headers: dict, timeout: int = 15) -> dict:
+    req = urllib.request.Request(url=url, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace") if hasattr(exc, "read") else str(exc)
+        raise RuntimeError(f"HTTP {exc.code}: {detail[:200]}") from exc
+    except Exception as exc:
+        raise RuntimeError(f"网络请求失败: {exc}") from exc
+
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"JSON 解析失败: {exc}") from exc
+
+
+def _fetch_bili_playurl_json(bvid: str, cid: int, fnval: int, headers: dict) -> dict:
+    params = {
+        "bvid": bvid,
+        "cid": cid,
+        "qn": 80,
+        "fnver": 0,
+        "fnval": fnval,
+        "fourk": 1,
+    }
+    url = "https://api.bilibili.com/x/player/playurl?" + urllib.parse.urlencode(params)
+    payload = _http_get_json(url, headers=headers)
+    if int(payload.get("code", -1)) != 0:
+        raise RuntimeError(f"获取播放地址失败: {payload.get('message', '未知错误')}")
+    return payload.get("data") or {}
+
+
+def _pick_m3u8_url(play_data: dict) -> Optional[str]:
+    for candidate in _collect_urls(play_data):
+        if ".m3u8" in candidate.lower():
+            return candidate
+    return None
+
+
+def _pick_any_playable_url(play_data: dict) -> Optional[str]:
+    urls = _collect_urls(play_data)
+    return urls[0] if urls else None
+
+
+def _collect_urls(play_data: dict) -> list[str]:
+    urls: list[str] = []
+    durl = play_data.get("durl") or []
+    for item in durl:
+        u = item.get("url")
+        if u:
+            urls.append(u)
+        for b in item.get("backup_url") or []:
+            if b:
+                urls.append(b)
+
+    dash = play_data.get("dash") or {}
+    for item in dash.get("video") or []:
+        u = item.get("baseUrl") or item.get("base_url")
+        if u:
+            urls.append(u)
+        for b in item.get("backupUrl") or item.get("backup_url") or []:
+            if b:
+                urls.append(b)
+    for item in dash.get("audio") or []:
+        u = item.get("baseUrl") or item.get("base_url")
+        if u:
+            urls.append(u)
+        for b in item.get("backupUrl") or item.get("backup_url") or []:
+            if b:
+                urls.append(b)
+    return urls
+
+
+def _extract_expire_timestamp(stream_url: str) -> int:
+    try:
+        parsed = urllib.parse.urlparse(stream_url)
+        query = urllib.parse.parse_qs(parsed.query)
+        deadline = query.get("deadline", [None])[0]
+        if deadline:
+            return int(deadline)
+    except Exception:
+        pass
+    return 0
 
 
 # ─────────────────────────────────────────────────────────────────────────
