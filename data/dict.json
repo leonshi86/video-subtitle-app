@@ -1,0 +1,2195 @@
+{
+  "knowledge": {
+    "word": "knowledge",
+    "phonetic": "/ˈnɒlɪdʒ/",
+    "pos": "n.",
+    "definition": "Information and skills acquired through experience or education; the theoretical or practical understanding of a subject.",
+    "cn": "知识；学识；了解",
+    "exchange": "s:knowledges",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "282",
+    "examples": [
+      "Knowledge is power.",
+      "She has a thorough knowledge of computer programming.",
+      "The course will extend your knowledge of art history."
+    ],
+    "audio_british": "British/K/knowledge.mp3"
+  },
+  "wisdom": {
+    "word": "wisdom",
+    "phonetic": "/ˈwɪzdəm/",
+    "pos": "n.",
+    "definition": "The quality of having experience, knowledge, and good judgment; the soundness of an action or decision.",
+    "cn": "智慧；明智；才智",
+    "exchange": "",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1734",
+    "examples": [
+      "She had the wisdom to invest early.",
+      "Age brings wisdom.",
+      "The wisdom of this decision is questionable."
+    ],
+    "audio_british": "British/W/wisdom.mp3"
+  },
+  "learning": {
+    "word": "learning",
+    "phonetic": "/ˈlɜːnɪŋ/",
+    "pos": "n.",
+    "definition": "The acquisition of knowledge or skills through study, experience, or teaching.",
+    "cn": "学习；学问；知识",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "738",
+    "examples": [
+      "Learning a new language takes time.",
+      "She has a passion for learning.",
+      "Learning from mistakes is essential."
+    ],
+    "audio_british": "British/L/learning.mp3"
+  },
+  "understanding": {
+    "word": "understanding",
+    "phonetic": "/ˌʌndəˈstændɪŋ/",
+    "pos": "n.",
+    "definition": "Sympathetic awareness or toleration; the ability to understand something.",
+    "cn": "理解；了解；谅解",
+    "exchange": "s:understandings",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "267",
+    "examples": [
+      "A good teacher must have a deep understanding of the subject.",
+      "We reached an understanding after long discussion.",
+      "Her understanding of the problem was impressive."
+    ],
+    "audio_british": "British/U/understanding.mp3"
+  },
+  "habit": {
+    "word": "habit",
+    "phonetic": "/ˈhæbɪt/",
+    "pos": "n.",
+    "definition": "A regular practice that is hard to give up; an automatic behavior.",
+    "cn": "习惯；习性",
+    "exchange": "s:habits",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1039",
+    "examples": [
+      "It is hard to break a bad habit.",
+      "Exercise has become a daily habit.",
+      "His habit of arriving late frustrated everyone."
+    ],
+    "audio_british": "British/H/habit.mp3"
+  },
+  "experience": {
+    "word": "experience",
+    "phonetic": "/ɪkˈspɪəriəns/",
+    "pos": "n.",
+    "definition": "Practical contact with and observation of facts or events; knowledge or skill gained over time.",
+    "cn": "经验；经历；体验",
+    "exchange": "s:experiences",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "179",
+    "examples": [
+      "She has ten years of experience in marketing.",
+      "Travel broadens one's experience.",
+      "The best way to learn is through experience."
+    ],
+    "audio_british": "British/E/experience.mp3"
+  },
+  "practice": {
+    "word": "practice",
+    "phonetic": "/ˈpræktɪs/",
+    "pos": "n.",
+    "definition": "The actual application of a method or idea; repeated exercise to improve a skill.",
+    "cn": "实践；练习；惯例",
+    "exchange": "s:practices",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "377",
+    "examples": [
+      "Practice makes perfect.",
+      "It is common practice to tip in restaurants.",
+      "She needs more practice before the concert."
+    ],
+    "audio_british": "British/P/practice.mp3"
+  },
+  "process": {
+    "word": "process",
+    "phonetic": "/ˈprəʊses/",
+    "pos": "n.",
+    "definition": "A series of actions or steps taken to achieve a particular end; a natural series of changes.",
+    "cn": "过程；进程；工序",
+    "exchange": "s:processes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "62",
+    "examples": [
+      "The building process took six months.",
+      "Learning is a gradual process.",
+      "We need to improve our decision-making process."
+    ],
+    "audio_british": "British/P/process.mp3"
+  },
+  "ability": {
+    "word": "ability",
+    "phonetic": "/əˈbɪləti/",
+    "pos": "n.",
+    "definition": "The capacity to do something; talent or skill.",
+    "cn": "能力；才能",
+    "exchange": "s:abilities",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "264",
+    "examples": [
+      "She has the ability to work under pressure.",
+      "His musical abilities were obvious from childhood.",
+      "The job requires the ability to communicate clearly."
+    ],
+    "audio_british": "British/A/ability.mp3"
+  },
+  "improve": {
+    "word": "improve",
+    "phonetic": "/ɪmˈpruːv/",
+    "pos": "v.",
+    "definition": "To make or become better; to enhance in value or quality.",
+    "cn": "改进；提高",
+    "exchange": "ing:improving|ed:improved|s:improves",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "477",
+    "examples": [
+      "Practice helps you improve your skills.",
+      "The new system will improve efficiency.",
+      "Her health has improved significantly."
+    ],
+    "audio_british": "British/I/improve.mp3"
+  },
+  "develop": {
+    "word": "develop",
+    "phonetic": "/dɪˈveləp/",
+    "pos": "v.",
+    "definition": "To grow or cause to grow more advanced; to build up or create gradually.",
+    "cn": "发展；开发；成长",
+    "exchange": "ing:developing|ed:developed|s:develops",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "83",
+    "examples": [
+      "Children develop quickly in their early years.",
+      "We need to develop a new strategy.",
+      "The company is developing innovative products."
+    ],
+    "audio_british": "British/D/develop.mp3"
+  },
+  "achieve": {
+    "word": "achieve",
+    "phonetic": "/əˈtʃiːv/",
+    "pos": "v.",
+    "definition": "To successfully reach a goal through effort; to accomplish.",
+    "cn": "达到；实现；完成",
+    "exchange": "ing:achieving|ed:achieved|s:achieves",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "616",
+    "examples": [
+      "Hard work leads to success.",
+      "She achieved her goal of running a marathon.",
+      "The team achieved remarkable results."
+    ],
+    "audio_british": "British/A/achieve.mp3"
+  },
+  "challenge": {
+    "word": "challenge",
+    "phonetic": "/ˈtʃælɪndʒ/",
+    "pos": "n.",
+    "definition": "A task or situation that tests someone's abilities; an objection or dispute.",
+    "cn": "挑战；质疑",
+    "exchange": "s:challenges",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "352",
+    "examples": [
+      "Learning a language is a great challenge.",
+      "She rose to the challenge.",
+      "The project presented many challenges."
+    ],
+    "audio_british": "British/C/challenge.mp3"
+  },
+  "opportunity": {
+    "word": "opportunity",
+    "phonetic": "/ˌɒpəˈtjuːnəti/",
+    "pos": "n.",
+    "definition": "A favorable time or set of circumstances; a chance for progress or advancement.",
+    "cn": "机会；时机",
+    "exchange": "s:opportunities",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "206",
+    "examples": [
+      "This is a great opportunity to learn.",
+      "The job offers many opportunities for growth.",
+      "She seized the opportunity to study abroad."
+    ],
+    "audio_british": "British/O/opportunity.mp3"
+  },
+  "essential": {
+    "word": "essential",
+    "phonetic": "/ɪˈsenʃəl/",
+    "pos": "adj.",
+    "definition": "Absolutely necessary; of the utmost importance; fundamental.",
+    "cn": "必不可少的；本质的；基本的",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "768",
+    "examples": [
+      "Water is essential for life.",
+      "Good communication is essential for success.",
+      "It is essential to arrive on time."
+    ],
+    "audio_british": "British/E/essential.mp3"
+  },
+  "significant": {
+    "word": "significant",
+    "phonetic": "/sɪɡˈnɪfɪkənt/",
+    "pos": "adj.",
+    "definition": "Important; having notable effect or influence; considerable in size or amount.",
+    "cn": "重要的；意义重大的；显著的",
+    "exchange": "",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "307",
+    "examples": [
+      "There has been a significant improvement.",
+      "The discovery was significant for science.",
+      "Her contribution was significant."
+    ],
+    "audio_british": "British/S/significant.mp3"
+  },
+  "strategy": {
+    "word": "strategy",
+    "phonetic": "/ˈstrætədʒi/",
+    "pos": "n.",
+    "definition": "A plan designed to achieve a goal; the art of planning and directing military operations.",
+    "cn": "策略；战略",
+    "exchange": "s:strategies",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "648",
+    "examples": [
+      "We need a clear strategy for success.",
+      "The business strategy was effective.",
+      "Good strategy requires careful planning."
+    ],
+    "audio_british": "British/S/strategy.mp3"
+  },
+  "approach": {
+    "word": "approach",
+    "phonetic": "/əˈprəʊtʃ/",
+    "pos": "n.",
+    "definition": "A way of dealing with something; the act of coming near or nearer.",
+    "cn": "方法；途径；接近",
+    "exchange": "s:approaches",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "278",
+    "examples": [
+      "Try a different approach to the problem.",
+      "The best approach is to start small.",
+      "His approach to teaching was innovative."
+    ],
+    "audio_british": "British/A/approach.mp3"
+  },
+  "focus": {
+    "word": "focus",
+    "phonetic": "/ˈfəʊkəs/",
+    "pos": "v.",
+    "definition": "To concentrate attention or energy on a particular target.",
+    "cn": "集中（注意力）；聚焦",
+    "exchange": "ing:focusing|ed:focused|s:focuses",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "440",
+    "examples": [
+      "You need to focus on your studies.",
+      "The camera focuses automatically.",
+      "Let's focus on finding a solution."
+    ],
+    "audio_british": "British/F/focus.mp3"
+  },
+  "benefit": {
+    "word": "benefit",
+    "phonetic": "/ˈbenɪfɪt/",
+    "pos": "n.",
+    "definition": "An advantage or profit gained from something; welfare or well-being.",
+    "cn": "益处；好处；利益",
+    "exchange": "s:benefits",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "228",
+    "examples": [
+      "Exercise has many health benefits.",
+      "The project will benefit the community.",
+      "We discussed the benefits of meditation."
+    ],
+    "audio_british": "British/B/benefit.mp3"
+  },
+  "result": {
+    "word": "result",
+    "phonetic": "/rɪˈzʌlt/",
+    "pos": "n.",
+    "definition": "The outcome of an action or process; a consequence.",
+    "cn": "结果；后果；成效",
+    "exchange": "s:results",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "70",
+    "examples": [
+      "The results were better than expected.",
+      "Hard work brings good results.",
+      "As a result, we changed our plan."
+    ],
+    "audio_british": "British/R/result.mp3"
+  },
+  "create": {
+    "word": "create",
+    "phonetic": "/kriˈeɪt/",
+    "pos": "v.",
+    "definition": "To bring something into existence; to cause something to happen.",
+    "cn": "创造；创建；引起",
+    "exchange": "ing:creating|ed:created|s:creates",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "210",
+    "examples": [
+      "The artist creates beautiful paintings.",
+      "Technology creates new opportunities.",
+      "We need to create a positive environment."
+    ],
+    "audio_british": "British/C/create.mp3"
+  },
+  "provide": {
+    "word": "provide",
+    "phonetic": "/prəˈvaɪd/",
+    "pos": "v.",
+    "definition": "To make available for use; to supply something needed.",
+    "cn": "提供；供给；规定",
+    "exchange": "ing:providing|ed:provided|s:provides",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "75",
+    "examples": [
+      "The course provides practical skills.",
+      "Please provide your contact information.",
+      "The library provides free access to books."
+    ],
+    "audio_british": "British/P/provide.mp3"
+  },
+  "support": {
+    "word": "support",
+    "phonetic": "/səˈpɔːt/",
+    "pos": "v.",
+    "definition": "To bear the weight of; to provide help or assistance.",
+    "cn": "支持；支撑；帮助",
+    "exchange": "ing:supporting|ed:supported|s:supports",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "126",
+    "examples": [
+      "Family and friends supported her.",
+      "The evidence supports this conclusion.",
+      "Thank you for your support."
+    ],
+    "audio_british": "British/S/support.mp3"
+  },
+  "research": {
+    "word": "research",
+    "phonetic": "/rɪˈsɜːtʃ/",
+    "pos": "n.",
+    "definition": "Systematic investigation into and study of materials and sources to establish facts.",
+    "cn": "研究；调查",
+    "exchange": "s:researches",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "208",
+    "examples": [
+      "She conducts research in artificial intelligence.",
+      "More research is needed on this topic.",
+      "The research shows clear results."
+    ],
+    "audio_british": "British/R/research.mp3"
+  },
+  "product": {
+    "word": "product",
+    "phonetic": "/ˈprɒdʌkt/",
+    "pos": "n.",
+    "definition": "An article or substance manufactured for sale; a result of effort.",
+    "cn": "产品；成果；产物",
+    "exchange": "s:products",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "244",
+    "examples": [
+      "This is our most popular product.",
+      "The product of hard work is success.",
+      "We need to improve the product quality."
+    ],
+    "audio_british": "British/P/product.mp3"
+  },
+  "information": {
+    "word": "information",
+    "phonetic": "/ˌɪnfəˈmeɪʃən/",
+    "pos": "n.",
+    "definition": "Facts provided or learned about something; data.",
+    "cn": "信息；资料；消息",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "44",
+    "examples": [
+      "Can you provide more information?",
+      "The internet provides vast amounts of information.",
+      "This information is very helpful."
+    ],
+    "audio_british": "British/I/information.mp3"
+  },
+  "technology": {
+    "word": "technology",
+    "phonetic": "/tekˈnɒlədʒi/",
+    "pos": "n.",
+    "definition": "The application of scientific knowledge for practical purposes.",
+    "cn": "技术；科技",
+    "exchange": "s:technologies",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "293",
+    "examples": [
+      "Modern technology has transformed our lives.",
+      "The company invests heavily in technology.",
+      "Information technology is essential for business."
+    ],
+    "audio_british": "British/T/technology.mp3"
+  },
+  "system": {
+    "word": "system",
+    "phonetic": "/ˈsɪstəm/",
+    "pos": "n.",
+    "definition": "A set of things working together as a network; an organized scheme or method.",
+    "cn": "系统；体系；制度",
+    "exchange": "s:systems",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "46",
+    "examples": [
+      "The education system needs reform.",
+      "This computer system is very reliable.",
+      "We have a good filing system."
+    ],
+    "audio_british": "British/S/system.mp3"
+  },
+  "increase": {
+    "word": "increase",
+    "phonetic": "/ɪnˈkriːs/",
+    "pos": "v.",
+    "definition": "To become or make greater in size, number, or degree.",
+    "cn": "增加；增长；提高",
+    "exchange": "ing:increasing|ed:increased|s:increases",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "85",
+    "examples": [
+      "Prices continue to increase.",
+      "Exercise can increase your energy levels.",
+      "We need to increase our efforts."
+    ],
+    "audio_british": "British/I/increase.mp3"
+  },
+  "community": {
+    "word": "community",
+    "phonetic": "/kəˈmjuːnəti/",
+    "pos": "n.",
+    "definition": "A group of people living in the same place or having characteristics in common; a sense of shared identity.",
+    "cn": "社区；共同体；团体",
+    "exchange": "s:communities",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "168",
+    "examples": [
+      "The local community is very supportive.",
+      "Online communities connect people worldwide.",
+      "Community spirit is important."
+    ],
+    "audio_british": "British/C/community.mp3"
+  },
+  "environment": {
+    "word": "environment",
+    "phonetic": "/ɪnˈvaɪərənmənt/",
+    "pos": "n.",
+    "definition": "The surroundings or conditions in which one lives; the natural world.",
+    "cn": "环境；周围条件",
+    "exchange": "s:environments",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "270",
+    "examples": [
+      "We must protect the environment.",
+      "A positive work environment improves productivity.",
+      "The local environment is beautiful."
+    ],
+    "audio_british": "British/E/environment.mp3"
+  },
+  "personal": {
+    "word": "personal",
+    "phonetic": "/ˈpɜːsənəl/",
+    "pos": "adj.",
+    "definition": "Concerning or affecting a particular person; private.",
+    "cn": "个人的；私人的",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "90",
+    "examples": [
+      "This is a personal matter.",
+      "She has strong personal beliefs.",
+      "Personal development is important."
+    ],
+    "audio_british": "British/P/personal.mp3"
+  },
+  "different": {
+    "word": "different",
+    "phonetic": "/ˈdɪfərənt/",
+    "pos": "adj.",
+    "definition": "Not the same as another; distinct in nature or form.",
+    "cn": "不同的；有差异的",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "36",
+    "examples": [
+      "People have different opinions.",
+      "Each person is different.",
+      "Try a different approach."
+    ],
+    "audio_british": "British/D/different.mp3"
+  },
+  "important": {
+    "word": "important",
+    "phonetic": "/ɪmˈpɔːtənt/",
+    "pos": "adj.",
+    "definition": "Of great significance or value; having power or authority.",
+    "cn": "重要的；有重大影响的",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "38",
+    "examples": [
+      "Health is more important than wealth.",
+      "It is important to stay organized.",
+      "This is an important decision."
+    ],
+    "audio_british": "British/I/important.mp3"
+  },
+  "possible": {
+    "word": "possible",
+    "phonetic": "/ˈpɒsəbl/",
+    "pos": "adj.",
+    "definition": "Able to be done; having potential; perhaps true or real.",
+    "cn": "可能的；潜在的",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "64",
+    "examples": [
+      "Is it possible to learn a language in one year?",
+      "There are many possible solutions.",
+      "It is possible that she is right."
+    ],
+    "audio_british": "British/P/possible.mp3"
+  },
+  "decision": {
+    "word": "decision",
+    "phonetic": "/dɪˈsɪʒən/",
+    "pos": "n.",
+    "definition": "A conclusion reached after consideration; the act of deciding.",
+    "cn": "决定；决策；决心",
+    "exchange": "s:decisions",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "260",
+    "examples": [
+      "This is a difficult decision.",
+      "She made the decision to leave.",
+      "Quick decision-making is essential in business."
+    ],
+    "audio_british": "British/D/decision.mp3"
+  },
+  "believe": {
+    "word": "believe",
+    "phonetic": "/bɪˈliːv/",
+    "pos": "v.",
+    "definition": "To accept as true; to have faith in; to think or suppose.",
+    "cn": "相信；认为；信任",
+    "exchange": "ing:believing|ed:believed|s:believes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "158",
+    "examples": [
+      "I believe in hard work.",
+      "She believes that education is key.",
+      "Do you believe in ghosts?"
+    ],
+    "audio_british": "British/B/believe.mp3"
+  },
+  "change": {
+    "word": "change",
+    "phonetic": "/tʃeɪndʒ/",
+    "pos": "v.",
+    "definition": "To make or become different; to replace with another.",
+    "cn": "改变；更改；交换",
+    "exchange": "ing:changing|ed:changed|s:changes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "40",
+    "examples": [
+      "Nothing will change if we do nothing.",
+      "You can change your habits over time.",
+      "The weather can change quickly."
+    ],
+    "audio_british": "British/C/change.mp3"
+  },
+  "understand": {
+    "word": "understand",
+    "phonetic": "/ˌʌndəˈstænd/",
+    "pos": "v.",
+    "definition": "To perceive the intended meaning; to know thoroughly.",
+    "cn": "理解；懂；了解",
+    "exchange": "ing:understanding|ed:understood|s:understands",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "96",
+    "examples": [
+      "I understand your point of view.",
+      "Can you understand English spoken at speed?",
+      "It is important to understand the problem."
+    ],
+    "audio_british": "British/U/understand.mp3"
+  },
+  "become": {
+    "word": "become",
+    "phonetic": "/bɪˈkʌm/",
+    "pos": "v.",
+    "definition": "To begin to be; to grow or come to be.",
+    "cn": "变成；成为",
+    "exchange": "ing:becoming|ed:became|s:becomes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "30",
+    "examples": [
+      "She wants to become a doctor.",
+      "Things will become clearer over time.",
+      "The weather became cold."
+    ],
+    "audio_british": "British/B/become.mp3"
+  },
+  "include": {
+    "word": "include",
+    "phonetic": "/ɪnˈkluːd/",
+    "pos": "v.",
+    "definition": "To contain as part of a whole; to make part of a set or group.",
+    "cn": "包含；包括",
+    "exchange": "ing:including|ed:included|s:includes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "63",
+    "examples": [
+      "The price includes breakfast.",
+      "The course includes practical exercises.",
+      "Your duties will include managing the team."
+    ],
+    "audio_british": "British/I/include.mp3"
+  },
+  "continue": {
+    "word": "continue",
+    "phonetic": "/kənˈtɪnjuː/",
+    "pos": "v.",
+    "definition": "To keep doing an action without stopping; to remain in a state or place.",
+    "cn": "继续；持续",
+    "exchange": "ing:continuing|ed:continued|s:continues",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "112",
+    "examples": [
+      "Please continue with your work.",
+      "The rain continued all day.",
+      "We will continue to improve our services."
+    ],
+    "audio_british": "British/C/continue.mp3"
+  },
+  "problem": {
+    "word": "problem",
+    "phonetic": "/ˈprɒbləm/",
+    "pos": "n.",
+    "definition": "A difficulty or question that needs to be solved; something that is wrong.",
+    "cn": "问题；难题",
+    "exchange": "s:problems",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "78",
+    "examples": [
+      "There is no problem with the plan.",
+      "We need to solve this problem together.",
+      "Money problems caused stress."
+    ],
+    "audio_british": "British/P/problem.mp3"
+  },
+  "question": {
+    "word": "question",
+    "phonetic": "/ˈkwestʃən/",
+    "pos": "n.",
+    "definition": "A sentence worded to elicit information; a doubt.",
+    "cn": "问题；疑问；质问",
+    "exchange": "s:questions",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "76",
+    "examples": [
+      "Can I ask a question?",
+      "There is no question about her talent.",
+      "The question is whether we can afford it."
+    ],
+    "audio_british": "British/Q/question.mp3"
+  },
+  "example": {
+    "word": "example",
+    "phonetic": "/ɪɡˈzɑːmpl/",
+    "pos": "n.",
+    "definition": "Something that is representative of all similar cases; a specimen.",
+    "cn": "例子；榜样；实例",
+    "exchange": "s:examples",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "88",
+    "examples": [
+      "Can you give me an example?",
+      "She is a good example for others.",
+      "For example, English is spoken worldwide."
+    ],
+    "audio_british": "British/E/example.mp3"
+  },
+  "idea": {
+    "word": "idea",
+    "phonetic": "/aɪˈdɪə/",
+    "pos": "n.",
+    "definition": "A thought or suggestion about a possible course of action; a concept.",
+    "cn": "想法；主意；概念",
+    "exchange": "s:ideas",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "72",
+    "examples": [
+      "That's a brilliant idea!",
+      "Do you have any ideas?",
+      "The idea of learning to code appeals to me."
+    ],
+    "audio_british": "British/I/idea.mp3"
+  },
+  "think": {
+    "word": "think",
+    "phonetic": "/θɪŋk/",
+    "pos": "v.",
+    "definition": "To use the mind to form opinions, judgments, or inferences.",
+    "cn": "想；思考；认为",
+    "exchange": "ing:thinking|ed:thought|s:thinks",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "28",
+    "examples": [
+      "Let me think about it.",
+      "I think it's a great plan.",
+      "Think before you speak."
+    ],
+    "audio_british": "British/T/think.mp3"
+  },
+  "want": {
+    "word": "want",
+    "phonetic": "/wɒnt/",
+    "pos": "v.",
+    "definition": "To have a desire for; to wish for; to need.",
+    "cn": "想要；需要；希望",
+    "exchange": "ing:wanting|ed:wanted|s:wants",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "25",
+    "examples": [
+      "What do you want to do?",
+      "I want to learn English.",
+      "The plants want water."
+    ],
+    "audio_british": "British/W/want.mp3"
+  },
+  "need": {
+    "word": "need",
+    "phonetic": "/niːd/",
+    "pos": "v.",
+    "definition": "To require something; to be obliged to do something.",
+    "cn": "需要；必须；有必要",
+    "exchange": "ing:needing|ed:needed|s:needs",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "33",
+    "examples": [
+      "You need to study harder.",
+      "I need a break.",
+      "All people need food and water."
+    ],
+    "audio_british": "British/N/need.mp3"
+  },
+  "help": {
+    "word": "help",
+    "phonetic": "/help/",
+    "pos": "v.",
+    "definition": "To make it easier for someone to do something; to assist.",
+    "cn": "帮助；帮忙；对...有用",
+    "exchange": "ing:helping|ed:helped|s:helps",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "48",
+    "examples": [
+      "Can you help me with this?",
+      "Exercise helps your health.",
+      "Thank you for your help."
+    ],
+    "audio_british": "British/H/help.mp3"
+  },
+  "look": {
+    "word": "look",
+    "phonetic": "/lʊk/",
+    "pos": "v.",
+    "definition": "To direct one's gaze; to appear or seem.",
+    "cn": "看；看起来；注视",
+    "exchange": "ing:looking|ed:looked|s:looks",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "15",
+    "examples": [
+      "Look at this picture.",
+      "She looks tired today.",
+      "You look fantastic!"
+    ],
+    "audio_british": "British/L/look.mp3"
+  },
+  "try": {
+    "word": "try",
+    "phonetic": "/traɪ/",
+    "pos": "v.",
+    "definition": "To attempt to do something; to test something.",
+    "cn": "尝试；试图；试验",
+    "exchange": "ing:trying|ed:tried|s:tries",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "49",
+    "examples": [
+      "Try your best.",
+      "Let me try again.",
+      "You should try this restaurant."
+    ],
+    "audio_british": "British/T/try.mp3"
+  },
+  "start": {
+    "word": "start",
+    "phonetic": "/stɑːt/",
+    "pos": "v.",
+    "definition": "To begin; to set in motion; to come into being.",
+    "cn": "开始；启动；出发",
+    "exchange": "ing:starting|ed:started|s:starts",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "51",
+    "examples": [
+      "When did you start learning English?",
+      "Let's start the meeting.",
+      "The car won't start."
+    ],
+    "audio_british": "British/S/start.mp3"
+  },
+  "give": {
+    "word": "give",
+    "phonetic": "/ɡɪv/",
+    "pos": "v.",
+    "definition": "To freely transfer possession of; to provide or supply.",
+    "cn": "给；给予；赠送",
+    "exchange": "ing:giving|ed:gave|s:gives",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "27",
+    "examples": [
+      "Give me your hand.",
+      "She gives advice to everyone.",
+      "Don't give up."
+    ],
+    "audio_british": "British/G/give.mp3"
+  },
+  "world": {
+    "word": "world",
+    "phonetic": "/wɜːld/",
+    "pos": "n.",
+    "definition": "The earth and all its inhabitants; a particular region or domain.",
+    "cn": "世界；地球；领域",
+    "exchange": "s:worlds",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "22",
+    "examples": [
+      "Travel around the world.",
+      "The online world is vast.",
+      "She is known throughout the world."
+    ],
+    "audio_british": "British/W/world.mp3"
+  },
+  "life": {
+    "word": "life",
+    "phonetic": "/laɪf/",
+    "pos": "n.",
+    "definition": "The existence of an individual human being or animal; vitality.",
+    "cn": "生活；生命；人生",
+    "exchange": "s:lives",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "16",
+    "examples": [
+      "Life is beautiful.",
+      "She lives a healthy life.",
+      "The accident changed his life."
+    ],
+    "audio_british": "British/L/life.mp3"
+  },
+  "people": {
+    "word": "people",
+    "phonetic": "/ˈpiːpl/",
+    "pos": "n.",
+    "definition": "Human beings in general or considered collectively.",
+    "cn": "人们；人民；民族",
+    "exchange": "s:peoples",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "11",
+    "examples": [
+      "Many people attended the event.",
+      "People from different cultures have different customs.",
+      "Most people enjoy music."
+    ],
+    "audio_british": "British/P/people.mp3"
+  },
+  "time": {
+    "word": "time",
+    "phonetic": "/taɪm/",
+    "pos": "n.",
+    "definition": "The indefinite continued progress of existence; a particular moment or period.",
+    "cn": "时间；时候；时刻",
+    "exchange": "s:times",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "8",
+    "examples": [
+      "Time flies when you're having fun.",
+      "What time is it?",
+      "I don't have much time."
+    ],
+    "audio_british": "British/T/time.mp3"
+  },
+  "way": {
+    "word": "way",
+    "phonetic": "/weɪ/",
+    "pos": "n.",
+    "definition": "A method or manner of doing something; a road or path.",
+    "cn": "方法；方式；道路",
+    "exchange": "s:ways",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "12",
+    "examples": [
+      "There must be a better way.",
+      "This way, please.",
+      "Way of thinking."
+    ],
+    "audio_british": "British/W/way.mp3"
+  },
+  "thing": {
+    "word": "thing",
+    "phonetic": "/θɪŋ/",
+    "pos": "n.",
+    "definition": "An object, fact, or matter that is not specified; an event or action.",
+    "cn": "事情；东西；事物",
+    "exchange": "s:things",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "19",
+    "examples": [
+      "There's no such thing as a free lunch.",
+      "I have many things to do.",
+      "Poor thing, she must be upset."
+    ],
+    "audio_british": "British/T/thing.mp3"
+  },
+  "work": {
+    "word": "work",
+    "phonetic": "/wɜːk/",
+    "pos": "n.",
+    "definition": "Activity involving mental or physical effort; employment.",
+    "cn": "工作；劳动；职业",
+    "exchange": "s:works",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "21",
+    "examples": [
+      "I start work at nine.",
+      "Hard work leads to success.",
+      "The work is almost finished."
+    ],
+    "audio_british": "British/W/work.mp3"
+  },
+  "make": {
+    "word": "make",
+    "phonetic": "/meɪk/",
+    "pos": "v.",
+    "definition": "To form, produce, or create; to cause to be.",
+    "cn": "做；制造；使得",
+    "exchange": "ing:making|ed:made|s:makes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "14",
+    "examples": [
+      "Let's make a plan.",
+      "She makes beautiful clothes.",
+      "Hard work makes success."
+    ],
+    "audio_british": "British/M/make.mp3"
+  },
+  "new": {
+    "word": "new",
+    "phonetic": "/njuː/",
+    "pos": "adj.",
+    "definition": "Not existing before; recently made or acquired.",
+    "cn": "新的；崭新的；新鲜的",
+    "exchange": "r:newer|est:newest",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "13",
+    "examples": [
+      "This is a brand new idea.",
+      "I have a new phone.",
+      "New technology changes our lives."
+    ],
+    "audio_british": "British/N/new.mp3"
+  },
+  "good": {
+    "word": "good",
+    "phonetic": "/ɡʊd/",
+    "pos": "adj.",
+    "definition": "To be desired or approved of; having the required qualities.",
+    "cn": "好的；优秀的；愉快的",
+    "exchange": "r:better|est:best",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "10",
+    "examples": [
+      "Good morning!",
+      "She is a good student.",
+      "Good food is important for health."
+    ],
+    "audio_british": "British/G/good.mp3"
+  },
+  "great": {
+    "word": "great",
+    "phonetic": "/ɡreɪt/",
+    "pos": "adj.",
+    "definition": "Of an extent, amount, or intensity considerably above normal; very good.",
+    "cn": "伟大的；巨大的；很好的",
+    "exchange": "r:greater|est:greatest",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "31",
+    "examples": [
+      "That's a great idea!",
+      "The Great Wall is amazing.",
+      "She's a great teacher."
+    ],
+    "audio_british": "British/G/great.mp3"
+  },
+  "part": {
+    "word": "part",
+    "phonetic": "/pɑːt/",
+    "pos": "n.",
+    "definition": "A piece or segment of something; a share in an activity.",
+    "cn": "部分；零件；角色",
+    "exchange": "s:parts",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "29",
+    "examples": [
+      "Part of the job is meeting clients.",
+      "This is a part of our culture.",
+      "She played a part in the success."
+    ],
+    "audio_british": "British/P/part.mp3"
+  },
+  "point": {
+    "word": "point",
+    "phonetic": "/pɔɪnt/",
+    "pos": "n.",
+    "definition": "A sharp end of something; an idea or argument; a specific place.",
+    "cn": "观点；要点；点",
+    "exchange": "s:points",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "43",
+    "examples": [
+      "You make a valid point.",
+      "The point is that we need to try harder.",
+      "There are several key points to consider."
+    ],
+    "audio_british": "British/P/point.mp3"
+  },
+  "mind": {
+    "word": "mind",
+    "phonetic": "/maɪnd/",
+    "pos": "n.",
+    "definition": "The element of a person that enables consciousness and thought.",
+    "cn": "头脑；心智；记忆",
+    "exchange": "s:minds",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "136",
+    "examples": [
+      "An open mind is essential for learning.",
+      "Keep an open mind.",
+      "It slipped my mind."
+    ],
+    "audio_british": "British/M/mind.mp3"
+  },
+  "brain": {
+    "word": "brain",
+    "phonetic": "/breɪn/",
+    "pos": "n.",
+    "definition": "The organ of the central nervous system; intelligence.",
+    "cn": "脑；头脑；智力",
+    "exchange": "s:brains",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1434",
+    "examples": [
+      "The human brain is complex.",
+      "Use your brain!",
+      "The brain processes information quickly."
+    ],
+    "audio_british": "British/B/brain.mp3"
+  },
+  "study": {
+    "word": "study",
+    "phonetic": "/ˈstʌdi/",
+    "pos": "v.",
+    "definition": "To devote time to acquiring knowledge; to investigate.",
+    "cn": "学习；研究；调查",
+    "exchange": "ing:studying|ed:studied|s:studies",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "192",
+    "examples": [
+      "I study English every day.",
+      "She studied medicine at university.",
+      "Further study is needed."
+    ],
+    "audio_british": "British/S/study.mp3"
+  },
+  "read": {
+    "word": "read",
+    "phonetic": "/riːd/",
+    "pos": "v.",
+    "definition": "To look at and comprehend written or printed matter.",
+    "cn": "阅读；读书；看懂",
+    "exchange": "ing:reading|ed:read|s:reads",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "45",
+    "examples": [
+      "I like to read books.",
+      "Read the instructions carefully.",
+      "She reads the newspaper every morning."
+    ],
+    "audio_british": "British/R/read.mp3"
+  },
+  "write": {
+    "word": "write",
+    "phonetic": "/raɪt/",
+    "pos": "v.",
+    "definition": "To form letters, words, or symbols on a surface; to compose text.",
+    "cn": "写；写作；写信",
+    "exchange": "ing:writing|ed:wrote|s:writes|en:written",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "93",
+    "examples": [
+      "Can you write your name?",
+      "I write in a journal every day.",
+      "She writes articles for a magazine."
+    ],
+    "audio_british": "British/W/write.mp3"
+  },
+  "speak": {
+    "word": "speak",
+    "phonetic": "/spiːk/",
+    "pos": "v.",
+    "definition": "To say words; to talk; to express in words.",
+    "cn": "说话；讲话；发言",
+    "exchange": "ing:speaking|ed:spoke|s:speaks|en:spoken",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "74",
+    "examples": [
+      "Can you speak English?",
+      "She speaks three languages.",
+      "Actions speak louder than words."
+    ],
+    "audio_british": "British/S/speak.mp3"
+  },
+  "listen": {
+    "word": "listen",
+    "phonetic": "/ˈlɪsən/",
+    "pos": "v.",
+    "definition": "To give attention to sound; to hear something with thoughtful attention.",
+    "cn": "听；倾听；听从",
+    "exchange": "ing:listening|ed:listened|s:listens",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "533",
+    "examples": [
+      "Listen to the music.",
+      "Please listen carefully.",
+      "She listens to podcasts during her commute."
+    ],
+    "audio_british": "British/L/listen.mp3"
+  },
+  "remember": {
+    "word": "remember",
+    "phonetic": "/rɪˈmembə/",
+    "pos": "v.",
+    "definition": "To have in or be able to bring to one's mind; to keep in memory.",
+    "cn": "记得；记住；回忆起",
+    "exchange": "ing:remembering|ed:remembered|s:remembers",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "385",
+    "examples": [
+      "I can't remember his name.",
+      "Remember to lock the door.",
+      "She remembers everything she reads."
+    ],
+    "audio_british": "British/R/remember.mp3"
+  },
+  "reason": {
+    "word": "reason",
+    "phonetic": "/ˈriːzən/",
+    "pos": "n.",
+    "definition": "A cause or explanation; the power of rational thought.",
+    "cn": "理由；原因；理性",
+    "exchange": "s:reasons",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "193",
+    "examples": [
+      "There is no reason to worry.",
+      "What is the reason for this?",
+      "Age brings reason and wisdom."
+    ],
+    "audio_british": "British/R/reason.mp3"
+  },
+  "choice": {
+    "word": "choice",
+    "phonetic": "/tʃɔɪs/",
+    "pos": "n.",
+    "definition": "An act of choosing between two or more possibilities.",
+    "cn": "选择；抉择；选择权",
+    "exchange": "s:choices",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "262",
+    "examples": [
+      "You have a difficult choice to make.",
+      "There is no choice but to continue.",
+      "The best choice is to study harder."
+    ],
+    "audio_british": "British/C/choice.mp3"
+  },
+  "effect": {
+    "word": "effect",
+    "phonetic": "/ɪˈfekt/",
+    "pos": "n.",
+    "definition": "A change that is a result of an action or cause; an influence.",
+    "cn": "效果；影响；结果",
+    "exchange": "s:effects",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "104",
+    "examples": [
+      "The medicine had no effect.",
+      "Music has a powerful effect on mood.",
+      "Punishment had little effect on behavior."
+    ],
+    "audio_british": "British/E/effect.mp3"
+  },
+  "cause": {
+    "word": "cause",
+    "phonetic": "/kɔːz/",
+    "pos": "n.",
+    "definition": "A person or thing that gives rise to an action or condition.",
+    "cn": "原因；起因；事业",
+    "exchange": "s:causes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "195",
+    "examples": [
+      "What is the cause of the problem?",
+      "Hard work is the cause of success.",
+      "She supports a good cause."
+    ],
+    "audio_british": "British/C/cause.mp3"
+  },
+  "effort": {
+    "word": "effort",
+    "phonetic": "/ˈefət/",
+    "pos": "n.",
+    "definition": "A vigorous attempt; physical or mental energy used in doing something.",
+    "cn": "努力；力气；精力",
+    "exchange": "s:efforts",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "336",
+    "examples": [
+      "Effort pays off in the long run.",
+      "Put more effort into your studies.",
+      "It takes effort to learn a new skill."
+    ],
+    "audio_british": "British/E/effort.mp3"
+  },
+  "progress": {
+    "word": "progress",
+    "phonetic": "/ˈprəʊɡres/",
+    "pos": "n.",
+    "definition": "Forward movement; gradual improvement or development.",
+    "cn": "进步；进展；进程",
+    "exchange": "s:progresses",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "454",
+    "examples": [
+      "You're making great progress.",
+      "The project shows little progress.",
+      "Progress takes time and patience."
+    ],
+    "audio_british": "British/P/progress.mp3"
+  },
+  "attention": {
+    "word": "attention",
+    "phonetic": "/əˈtenʃən/",
+    "pos": "n.",
+    "definition": "Notice taken of someone or something; mental focus.",
+    "cn": "注意；注意力；关注",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "232",
+    "examples": [
+      "Pay attention to the teacher.",
+      "The advertisement caught my attention.",
+      "Attention to detail is important."
+    ],
+    "audio_british": "British/A/attention.mp3"
+  },
+  "success": {
+    "word": "success",
+    "phonetic": "/səkˈses/",
+    "pos": "n.",
+    "definition": "The accomplishment of an aim; the attainment of wealth or position.",
+    "cn": "成功；成就；胜利",
+    "exchange": "s:successes",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "323",
+    "examples": [
+      "Success requires hard work.",
+      "The project was a great success.",
+      "Success is not just about money."
+    ],
+    "audio_british": "British/S/success.mp3"
+  },
+  "fail": {
+    "word": "fail",
+    "phonetic": "/feɪl/",
+    "pos": "v.",
+    "definition": "To be unsuccessful; to stop working properly.",
+    "cn": "失败；未能；失灵",
+    "exchange": "ing:failing|ed:failed|s:fails",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "431",
+    "examples": [
+      "Don't be afraid to fail.",
+      "The plan failed due to lack of funding.",
+      "She never fails to impress."
+    ],
+    "audio_british": "British/F/fail.mp3"
+  },
+  "discover": {
+    "word": "discover",
+    "phonetic": "/dɪˈskʌvə/",
+    "pos": "v.",
+    "definition": "To find or obtain knowledge of for the first time.",
+    "cn": "发现；发觉；了解到",
+    "exchange": "ing:discovering|ed:discovered|s:discovers",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "522",
+    "examples": [
+      "Scientists discover new species every year.",
+      "I discovered a great restaurant.",
+      "She discovered her talent for painting."
+    ],
+    "audio_british": "British/D/discover.mp3"
+  },
+  "explore": {
+    "word": "explore",
+    "phonetic": "/ɪkˈsplɔː/",
+    "pos": "v.",
+    "definition": "To travel in an unfamiliar area; to investigate or analyze.",
+    "cn": "探索；探险；调查研究",
+    "exchange": "ing:exploring|ed:explored|s:explores",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "656",
+    "examples": [
+      "Let's explore the city.",
+      "The team explores new markets.",
+      "We need to explore all options."
+    ],
+    "audio_british": "British/E/explore.mp3"
+  },
+  "brainstorm": {
+    "word": "brainstorm",
+    "phonetic": "/ˈbreɪnstɔːm/",
+    "pos": "v.",
+    "definition": "To generate ideas spontaneously and rapidly.",
+    "cn": "头脑风暴；集思广益",
+    "exchange": "ing:brainstorming|ed:brainstormed|s:brainstorms",
+    "collins": "3",
+    "oxford": "",
+    "bnc": "16545",
+    "examples": [
+      "Let's brainstorm some ideas.",
+      "The team brainstormed solutions to the problem.",
+      "We need to brainstorm before the meeting."
+    ],
+    "audio_british": "British/B/brainstorm.mp3"
+  },
+  "perspective": {
+    "word": "perspective",
+    "phonetic": "/pəˈspektɪv/",
+    "pos": "n.",
+    "definition": "A particular way of viewing things; the apparent relative importance of things.",
+    "cn": "视角；观点；透视",
+    "exchange": "s:perspectives",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "653",
+    "examples": [
+      "Try to see it from a different perspective.",
+      "It gives a new perspective on life.",
+      "Write from the character's perspective."
+    ],
+    "audio_british": "British/P/perspective.mp3"
+  },
+  "potential": {
+    "word": "potential",
+    "phonetic": "/pəˈtenʃəl/",
+    "pos": "adj.",
+    "definition": "Having the capacity to develop into something in the future.",
+    "cn": "潜在的；可能的；潜力",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "348",
+    "examples": [
+      "She has great potential.",
+      "This market has potential for growth.",
+      "Potential customers are interested."
+    ],
+    "audio_british": "British/P/potential.mp3
+  },
+  "compete": {
+    "word": "compete",
+    "phonetic": "/kəmˈpiːt/",
+    "pos": "v.",
+    "definition": "To strive to gain something by defeating others.",
+    "cn": "竞争；对抗",
+    "exchange": "ing:competing|ed:competed|s:competes",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1157",
+    "examples": [
+      "Companies compete for market share.",
+      "Athletees compete in the Olympics.",
+      "Young people compete for university places."
+    ],
+    "audio_british": "British/C/compete.mp3"
+  },
+  "competition": {
+    "word": "competition",
+    "phonetic": "/ˌkɒmpəˈtɪʃən/",
+    "pos": "n.",
+    "definition": "A contest for supremacy or a prize; the activity of competing.",
+    "cn": "竞争；比赛；竞赛",
+    "exchange": "s:competitions",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "451",
+    "examples": [
+      "The competition was fierce.",
+      "Competition drives innovation.",
+      "She won the singing competition."
+    ],
+    "audio_british": "British/C/competition.mp3"
+  },
+  "advantage": {
+    "word": "advantage",
+    "phonetic": "/ədˈvɑːntɪdʒ/",
+    "pos": "n.",
+    "definition": "A condition favorable for success; a benefit or gain.",
+    "cn": "优势；好处；有利条件",
+    "exchange": "s:advantages",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "447",
+    "examples": [
+      "The internet has many advantages.",
+      "Her advantage is her experience.",
+      "Take advantage of every opportunity."
+    ],
+    "audio_british": "British/A/advantage.mp3"
+  },
+  "pressure": {
+    "word": "pressure",
+    "phonetic": "/ˈpreʃə/",
+    "pos": "n.",
+    "definition": "The use of force or compulsion; stress or tension.",
+    "cn": "压力；压迫；压强",
+    "exchange": "s:pressures",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "447",
+    "examples": [
+      "Work pressure affects health.",
+      "Don't give in to pressure.",
+      "The pressure to succeed is high."
+    ],
+    "audio_british": "British/P/pressure.mp3"
+  },
+  "fear": {
+    "word": "fear",
+    "phonetic": "/fɪə/",
+    "pos": "n.",
+    "definition": "An unpleasant emotion caused by belief in danger; anxiety.",
+    "cn": "恐惧；害怕；担忧",
+    "exchange": "s:fears",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "702",
+    "examples": [
+      "Fear of the unknown is natural.",
+      "She overcame her fear of heights.",
+      "There is nothing to fear."
+    ],
+    "audio_british": "British/F/fear.mp3"
+  },
+  "manage": {
+    "word": "manage",
+    "phonetic": "/ˈmænɪdʒ/",
+    "pos": "v.",
+    "definition": "To be in charge of; to succeed in doing something.",
+    "cn": "管理；经营；设法完成",
+    "exchange": "ing:managing|ed:managed|s:manages",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "332",
+    "examples": [
+      "Can you manage the project?",
+      "I managed to finish on time.",
+      "She manages a team of ten people."
+    ],
+    "audio_british": "British/M/manage.mp3"
+  },
+  "creative": {
+    "word": "creative",
+    "phonetic": "/kriˈeɪtɪv/",
+    "pos": "adj.",
+    "definition": "Relating to or involving imagination and original ideas.",
+    "cn": "有创造力的；创作的",
+    "exchange": "",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "719",
+    "examples": [
+      "She has a creative mind.",
+      "Creative thinking solves problems.",
+      "This is a creative solution."
+    ],
+    "audio_british": "British/C/creative.mp3"
+  },
+  "curious": {
+    "word": "curious",
+    "phonetic": "/ˈkjʊəriəs/",
+    "pos": "adj.",
+    "definition": "Eager to know or learn; unusual and interesting.",
+    "cn": "好奇的；求知欲强的",
+    "exchange": "",
+    "collins": "3",
+    "oxford": "★",
+    "bnc": "1262",
+    "examples": [
+      "Children are naturally curious.",
+      "She was curious about his background.",
+      "It is a curious fact."
+    ],
+    "audio_british": "British/C/curious.mp3"
+  },
+  "discipline": {
+    "word": "discipline",
+    "phonetic": "/ˈdɪsɪplɪn/",
+    "pos": "n.",
+    "definition": "Training to act in accordance with rules; self-control.",
+    "cn": "纪律；训练；学科",
+    "exchange": "s:disciplines",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "857",
+    "examples": [
+      "Discipline is key to success.",
+      "School discipline has improved.",
+      "Computer science is a challenging discipline."
+    ],
+    "audio_british": "British/D/discipline.mp3"
+  },
+  "patience": {
+    "word": "patience",
+    "phonetic": "/ˈpeɪʃəns/",
+    "pos": "n.",
+    "definition": "The ability to wait calmly; tolerance.",
+    "cn": "耐心；忍耐；忍耐力",
+    "exchange": "",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1528",
+    "examples": [
+      "Learning a language requires patience.",
+      "Please have patience with beginners.",
+      "Patience is a virtue."
+    ],
+    "audio_british": "British/P/patience.mp3"
+  },
+  "motivation": {
+    "word": "motivation",
+    "phonetic": "/ˌməʊtɪˈveɪʃən/",
+    "pos": "n.",
+    "definition": "The reason for doing something; enthusiasm and drive.",
+    "cn": "动力；动机；积极性",
+    "exchange": "s:motivations",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "768",
+    "examples": [
+      "What is your motivation for this?",
+      "High motivation leads to better results.",
+      "Lack of motivation is a common problem."
+    ],
+    "audio_british": "British/M/motivation.mp3"
+  },
+  "confidence": {
+    "word": "confidence",
+    "phonetic": "/ˈkɒnfɪdəns/",
+    "pos": "n.",
+    "definition": "The feeling of trust in one's abilities; self-assurance.",
+    "cn": "信心；信任；自信",
+    "exchange": "",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "577",
+    "examples": [
+      "She spoke with confidence.",
+      "Building confidence takes time.",
+      "Self-confidence is important for success."
+    ],
+    "audio_british": "British/C/confidence.mp3"
+  },
+  "communication": {
+    "word": "communication",
+    "phonetic": "/kəˌmjuːnɪˈkeɪʃən/",
+    "pos": "n.",
+    "definition": "The exchanging of information; the means of sending messages.",
+    "cn": "交流；沟通；通讯",
+    "exchange": "s:communications",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "431",
+    "examples": [
+      "Good communication is essential.",
+      "Email is a common form of communication.",
+      "Communication skills matter in business."
+    ],
+    "audio_british": "British/C/communication.mp3"
+  },
+  "relationship": {
+    "word": "relationship",
+    "phonetic": "/rɪˈleɪʃənʃɪp/",
+    "pos": "n.",
+    "definition": "The way in which two or more people are connected; a romantic connection.",
+    "cn": "关系；联系；人际关系",
+    "exchange": "s:relationships",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "225",
+    "examples": [
+      "A good relationship requires effort.",
+      "The relationship between teacher and student is important.",
+      "She has a close relationship with her family."
+    ],
+    "audio_british": "British/R/relationship.mp3"
+  },
+  "health": {
+    "word": "health",
+    "phonetic": "/helθ/",
+    "pos": "n.",
+    "definition": "The state of being free from illness; a person's mental or physical condition.",
+    "cn": "健康；卫生；健康状况",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "269",
+    "examples": [
+      "Health is more important than wealth.",
+      "Regular exercise is good for your health.",
+      "Mental health should be taken seriously."
+    ],
+    "audio_british": "British/H/health.mp3"
+  },
+  "happy": {
+    "word": "happy",
+    "phonetic": "/ˈhæpi/",
+    "pos": "adj.",
+    "definition": "Feeling or showing pleasure; fortunate.",
+    "cn": "快乐的；幸福的；满意的",
+    "exchange": "r:happier|est:happiest",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "294",
+    "examples": [
+      "I am happy to help.",
+      "She looks happy today.",
+      "Happiness comes from within."
+    ],
+    "audio_british": "British/H/happy.mp3"
+  },
+  "energy": {
+    "word": "energy",
+    "phonetic": "/ˈenədʒi/",
+    "pos": "n.",
+    "definition": "The strength and vitality for physical or mental activity; power.",
+    "cn": "精力；能量；活力",
+    "exchange": "s:energies",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "415",
+    "examples": [
+      "Exercise gives you more energy.",
+      "Renewable energy is important for the future.",
+      "She has a lot of positive energy."
+    ],
+    "audio_british": "British/E/energy.mp3"
+  },
+  "culture": {
+    "word": "culture",
+    "phonetic": "/ˈkʌltʃə/",
+    "pos": "n.",
+    "definition": "The customs and achievements of a particular people or civilization.",
+    "cn": "文化；文明；培养",
+    "exchange": "s:cultures",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "279",
+    "examples": [
+      "Chinese culture is rich and diverse.",
+      "Company culture affects employees.",
+      "Popular culture influences fashion."
+    ],
+    "audio_british": "British/C/culture.mp3"
+  },
+  "society": {
+    "word": "society",
+    "phonetic": "/səˈsaɪəti/",
+    "pos": "n.",
+    "definition": "The aggregate of people living together; an organized community.",
+    "cn": "社会；协会；交往",
+    "exchange": "s:societies",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "184",
+    "examples": [
+      "We live in a diverse society.",
+      "Society has changed over time.",
+      "She contributes to society."
+    ],
+    "audio_british": "British/S/society.mp3"
+  },
+  "wealth": {
+    "word": "wealth",
+    "phonetic": "/welθ/",
+    "pos": "n.",
+    "definition": "Riches; an abundance of valuable possessions; welfare.",
+    "cn": "财富；财产；丰富",
+    "exchange": "",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1081",
+    "examples": [
+      "Wealth does not guarantee happiness.",
+      "The country's wealth comes from trade.",
+      "Health is more valuable than wealth."
+    ],
+    "audio_british": "British/W/wealth.mp3"
+  },
+  "wealthy": {
+    "word": "wealthy",
+    "phonetic": "/ˈwelθi/",
+    "pos": "adj.",
+    "definition": "Having a great deal of money or assets; affluent.",
+    "cn": "富有的；富裕的",
+    "exchange": "r:wealthier|est:wealthiest",
+    "collins": "3",
+    "oxford": "★",
+    "bnc": "2377",
+    "examples": [
+      "The wealthy enjoy many privileges.",
+      "She became wealthy through hard work.",
+      "Wealthy countries have better healthcare."
+    ],
+    "audio_british": "British/W/wealthy.mp3"
+  },
+  "resource": {
+    "word": "resource",
+    "phonetic": "/rɪˈsɔːs/",
+    "pos": "n.",
+    "definition": "A stock or supply of materials; a means of achieving something.",
+    "cn": "资源；手段；才智",
+    "exchange": "s:resources",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "346",
+    "examples": [
+      "Natural resources are limited.",
+      "Time is our most valuable resource.",
+      "The internet is a useful resource for learning."
+    ],
+    "audio_british": "British/R/resource.mp3"
+  },
+  "limit": {
+    "word": "limit",
+    "phonetic": "/ˈlɪmɪt/",
+    "pos": "n.",
+    "definition": "A point beyond which something does not extend; a restriction.",
+    "cn": "限制；限度；界限",
+    "exchange": "s:limits",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "432",
+    "examples": [
+      "There is a limit to everything.",
+      "Know your limits.",
+      "The speed limit is 60 miles per hour."
+    ],
+    "audio_british": "British/L/limit.mp3"
+  },
+  "value": {
+    "word": "value",
+    "phonetic": "/ˈvæljuː/",
+    "pos": "n.",
+    "definition": "The importance or usefulness of something; the monetary worth.",
+    "cn": "价值；价格；益处",
+    "exchange": "s:values",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "152",
+    "examples": [
+      "The value of education cannot be overstated.",
+      "This antique has great value.",
+      "Honesty is an important value."
+    ],
+    "audio_british": "British/V/value.mp3"
+  },
+  "opinion": {
+    "word": "opinion",
+    "phonetic": "/əˈpɪnjən/",
+    "pos": "n.",
+    "definition": "A view or judgment formed about something; what one thinks.",
+    "cn": "意见；看法；主张",
+    "exchange": "s:opinions",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "250",
+    "examples": [
+      "In my opinion, you are right.",
+      "Everyone is entitled to an opinion.",
+      "Public opinion has shifted."
+    ],
+    "audio_british": "British/O/opinion.mp3"
+  },
+  "interest": {
+    "word": "interest",
+    "phonetic": "/ˈɪntrəst/",
+    "pos": "n.",
+    "definition": "Curiosity or concern; a subject that one enjoys learning about.",
+    "cn": "兴趣；关注；利息",
+    "exchange": "s:interests",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "55",
+    "examples": [
+      "She has a great interest in science.",
+      "The topic sparked my interest.",
+      "Compound interest grows over time."
+    ],
+    "audio_british": "British/I/interest.mp3"
+  },
+  "quality": {
+    "word": "quality",
+    "phonetic": "/ˈkwɒləti/",
+    "pos": "n.",
+    "definition": "The standard of something; a characteristic or attribute.",
+    "cn": "质量；品质；性质",
+    "exchange": "s:qualities",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "118",
+    "examples": [
+      "Quality matters more than quantity.",
+      "She has leadership qualities.",
+      "The quality of the product is excellent."
+    ],
+    "audio_british": "British/Q/quality.mp3"
+  },
+  "risk": {
+    "word": "risk",
+    "phonetic": "/rɪsk/",
+    "pos": "n.",
+    "definition": "A situation involving exposure to danger; the possibility of loss.",
+    "cn": "风险；危险；冒险",
+    "exchange": "s:risks",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "273",
+    "examples": [
+      "There is no risk in trying.",
+      "High risk, high reward.",
+      "Health risks of smoking are well known."
+    ],
+    "audio_british": "British/R/risk.mp3"
+  },
+  "future": {
+    "word": "future",
+    "phonetic": "/ˈfjuːtʃə/",
+    "pos": "n.",
+    "definition": "The time ahead; events that will happen; what will happen.",
+    "cn": "未来；前途；将来",
+    "exchange": "s:futures",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "66",
+    "examples": [
+      "Plan for the future.",
+      "The future looks bright.",
+      "Technology will shape our future."
+    ],
+    "audio_british": "British/F/future.mp3"
+  },
+  "growth": {
+    "word": "growth",
+    "phonetic": "/ɡrəʊθ/",
+    "pos": "n.",
+    "definition": "The process of increasing in size; an increase.",
+    "cn": "增长；发育；发展",
+    "exchange": "",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "334",
+    "examples": [
+      "Economic growth has slowed.",
+      "Personal growth is a lifelong process.",
+      "Children experience rapid growth."
+    ],
+    "audio_british": "British/G/growth.mp3"
+  },
+  "design": {
+    "word": "design",
+    "phonetic": "/dɪˈzaɪn/",
+    "pos": "n.",
+    "definition": "A plan or drawing produced to show the appearance of something.",
+    "cn": "设计；图案；目的",
+    "exchange": "s:designs",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "300",
+    "examples": [
+      "The design is simple and elegant.",
+      "She studies graphic design.",
+      "The design process involves research."
+    ],
+    "audio_british": "British/D/design.mp3"
+  },
+  "feature": {
+    "word": "feature",
+    "phonetic": "/ˈfiːtʃə/",
+    "pos": "n.",
+    "definition": "A distinctive attribute or aspect; an important characteristic.",
+    "cn": "特征；特点；容貌",
+    "exchange": "s:features",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "215",
+    "examples": [
+      "What are the key features of this product?",
+      "The building has many modern features.",
+      "A sense of humor is a good feature."
+    ],
+    "audio_british": "British/F/feature.mp3"
+  },
+  "content": {
+    "word": "content",
+    "phonetic": "/kənˈtent/",
+    "pos": "adj.",
+    "definition": "In a state of peaceful happiness; satisfied.",
+    "cn": "满足的；满意的；甘愿的",
+    "exchange": "",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1055",
+    "examples": [
+      "She is content with her life.",
+      "He seemed content with the result.",
+      "Be content with what you have."
+    ],
+    "audio_british": "British/C/content.mp3"
+  },
+  "commit": {
+    "word": "commit",
+    "phonetic": "/kəˈmɪt/",
+    "pos": "v.",
+    "definition": "To perform or do something; to pledge or bind.",
+    "cn": "犯（错）；把...交托；承诺",
+    "exchange": "ing:committing|ed:committed|s:commits",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "396",
+    "examples": [
+      "You must commit to your goals.",
+      "The company committed to carbon neutrality.",
+      "He committed the error accidentally."
+    ],
+    "audio_british": "British/C/commit.mp3"
+  },
+  "commitment": {
+    "word": "commitment",
+    "phonetic": "/kəˈmɪtmənt/",
+    "pos": "n.",
+    "definition": "The state of being dedicated to a cause; a promise or pledge.",
+    "cn": "承诺；奉献；献身",
+    "exchange": "s:commitments",
+    "collins": "5",
+    "oxford": "★",
+    "bnc": "471",
+    "examples": [
+      "It requires a strong commitment.",
+      "Her commitment to education is inspiring.",
+      "Make a commitment and stick to it."
+    ],
+    "audio_british": "British/C/commitment.mp3"
+  },
+  "entrepreneur": {
+    "word": "entrepreneur",
+    "phonetic": "/ˌɒntrəprəˈnɜː/",
+    "pos": "n.",
+    "definition": "A person who starts their own business, taking on financial risks.",
+    "cn": "企业家；创业者",
+    "exchange": "s:entrepreneurs",
+    "collins": "3",
+    "oxford": "★",
+    "bnc": "3173",
+    "examples": [
+      "She is a successful entrepreneur.",
+      "Entrepreneurs take risks to create value.",
+      "Many entrepreneurs start in their garage."
+    ],
+    "audio_british": "British/E/entrepreneur.mp3"
+  },
+  "innovation": {
+    "word": "innovation",
+    "phonetic": "/ˌɪnəˈveɪʃən/",
+    "pos": "n.",
+    "definition": "A new method, idea, or product; the introduction of new things.",
+    "cn": "创新；改革；新发明",
+    "exchange": "s:innovations",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "952",
+    "examples": [
+      "Innovation drives economic growth.",
+      "The company encourages innovation.",
+      "Technological innovation changes lives."
+    ],
+    "audio_british": "British/I/innovation.mp3"
+  },
+  "perseverance": {
+    "word": "perseverance",
+    "phonetic": "/ˌpɜːsɪˈvɪərəns/",
+    "pos": "n.",
+    "definition": "Persistence in doing something despite difficulty; steadfastness.",
+    "cn": "坚持不懈；不屈不挠",
+    "exchange": "",
+    "collins": "2",
+    "oxford": "★",
+    "bnc": "17532",
+    "examples": [
+      "Success requires perseverance.",
+      "Her perseverance paid off.",
+      "Perseverance is more important than talent."
+    ],
+    "audio_british": "British/P/perseverance.mp3"
+  },
+  "reflection": {
+    "word": "reflection",
+    "phonetic": "/rɪˈflekʃən/",
+    "pos": "n.",
+    "definition": "Thought or careful consideration; an image in a mirror.",
+    "cn": "反射；反映；深思",
+    "exchange": "s:reflections",
+    "collins": "4",
+    "oxford": "★",
+    "bnc": "1097",
+    "examples": [
+      "Self-reflection leads to growth.",
+      "The reflection in the water was clear.",
+      "This is a reflection of our values."
+    ],
+    "audio_british": "British/R/reflection.mp3"
+  }
+}

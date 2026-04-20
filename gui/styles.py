@@ -20,7 +20,7 @@ MAIN_WINDOW_STYLE = """
         background-color: #FFFFFF;
         border: 1px solid #BBDEFB;
         border-radius: 6px;
-        padding: 8px 12px;
+        padding: 0 12px;
         color: #1E3A5F;
         font-size: 13px;
     }
@@ -34,7 +34,7 @@ MAIN_WINDOW_STYLE = """
         background-color: #FFFFFF;
         border: 1px solid #BBDEFB;
         border-radius: 6px;
-        padding: 6px 12px;
+        padding: 0 10px 0 10px;
         color: #1E3A5F;
         font-size: 13px;
         min-width: 80px;
@@ -144,42 +144,87 @@ TITLE_BAR_CLOSE_BUTTON = """
     QPushButton:hover { background: #DA3633; color: #FFFFFF; }
 """
 
-# ── 主操作按钮（蓝色）───────────────────────────────────────────────────
+# ── 主操作按钮（蓝色渐变 + 立体感）─────────────────────────────────────
 PRIMARY_BUTTON = """
     QPushButton {
-        background-color: #0078D4;
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #3B8FFF, stop:1 #0057D9);
         border: none;
-        border-radius: 6px;
+        border-radius: 8px;
         color: #FFFFFF;
         font-size: 14px;
         font-weight: 600;
+        padding: 0 20px;
     }
     QPushButton:hover {
-        background-color: #106EBE;
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #4A9FFF, stop:1 #106EBE);
     }
     QPushButton:pressed {
-        background-color: #005A9E;
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #0047B3, stop:1 #003D99);
+        padding-top: 2px;
+        padding-bottom: 0px;
     }
     QPushButton:disabled {
-        background-color: #FFFFFF;
-        color: #484F58;
+        background-color: #D0D7E0;
+        color: #8B949E;
     }
 """
 
-# ── 播放控制按钮 ────────────────────────────────────────────────────────
+# ── 播放/暂停按钮（蓝色渐变 + 立体感，与下载按钮风格统一）─────────────
 PLAY_BUTTON = """
     QPushButton {
-        background-color: #FFFFFF;
-        border: 1px solid #BBDEFB;
-        border-radius: 6px;
-        color: #1E3A5F;
-        font-size: 12px;
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #3B8FFF, stop:1 #0057D9);
+        border: none;
+        border-radius: 8px;
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0 16px;
     }
-    QPushButton:hover { background-color: #BBDEFB; }
+    QPushButton:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #4A9FFF, stop:1 #106EBE);
+    }
+    QPushButton:pressed {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #0047B3, stop:1 #003D99);
+        padding-top: 2px;
+        padding-bottom: 0px;
+    }
     QPushButton:disabled {
-        background-color: #FFFFFF;
-        color: #484F58;
-        border-color: #FFFFFF;
+        background-color: #D0D7E0;
+        color: #8B949E;
+    }
+"""
+
+# ── 停止按钮（灰色立体感，与播放按钮风格统一）──────────────────────────
+STOP_BUTTON = """
+    QPushButton {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #8B949E, stop:1 #5C6370);
+        border: none;
+        border-radius: 8px;
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0 16px;
+    }
+    QPushButton:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #9BA3AF, stop:1 #6C7280);
+    }
+    QPushButton:pressed {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #5C6370, stop:1 #484F58);
+        padding-top: 2px;
+        padding-bottom: 0px;
+    }
+    QPushButton:disabled {
+        background-color: #D0D7E0;
+        color: #8B949E;
     }
 """
 
@@ -221,6 +266,28 @@ HISTORY_LIST = """
     }
     QListWidget::item:hover {
         background-color: #FFFFFF;
+    }
+"""
+
+# ── 历史记录导航按钮（上一个 / 下一个）────────────────────────────────
+HISTORY_NAV_BUTTON = """
+    QPushButton {
+        background-color: transparent;
+        border: 1px solid #BBDEFB;
+        border-radius: 6px;
+        color: #5D7A9C;
+        font-size: 12px;
+        padding: 0 12px;
+    }
+    QPushButton:hover {
+        background-color: #EEF3FF;
+        border-color: #165DFF;
+        color: #165DFF;
+    }
+    QPushButton:disabled {
+        background-color: #FFFFFF;
+        color: #C0D0E0;
+        border-color: #FFFFFF;
     }
 """
 
@@ -292,33 +359,33 @@ MODERN_SCROLLBAR = """
 # ── 字幕列表样式 ────────────────────────────────────────────────────────
 SUBTITLE_LIST = """
     QListWidget {
-        background-color: #FAFBFD;
+        background: transparent;
         border: none;
         border-radius: 8px;
-        padding: 4px;
+        padding: 0px;
         outline: none;
     }
     QListWidget::item {
-        color: #4A5F7C;
-        padding: 6px 12px;
-        border-radius: 4px;
-        margin: 1px 0px;
+        color: #1E3A5F;
+        padding: 0px 4px;
+        margin: 0px;
+        border-radius: 0px;
     }
     QListWidget::item:selected {
-        background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #EEF3FF, stop:1 #FFFFFF);
-        color: #165DFF;
-        border-left: 3px solid #165DFF;
+        background: transparent;
+        color: #1E3A5F;
+        border-left: none;
     }
     QListWidget::item:hover:!selected {
-        background: #EEF3FF;
-        color: #165DFF;
+        background: transparent;
+        color: #1E3A5F;
     }
     QListWidget::item:active { background: transparent; }
 """
 
 # ── 字幕面板样式 ────────────────────────────────────────────────────────
 SUBTITLE_PANEL = """
-    background-color: #FAFBFD;
+    background-color: transparent;
     border: 1px solid #D8E4F5;
     border-top-left-radius: 0px;
     border-top-right-radius: 10px;

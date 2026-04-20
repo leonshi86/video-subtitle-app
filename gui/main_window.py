@@ -43,8 +43,8 @@ from PySide6.QtGui import QColor, QFont
 from .styles import (
     MAIN_WINDOW_STYLE,
     TITLE_BAR_MIN_BUTTON, TITLE_BAR_MAX_BUTTON, TITLE_BAR_CLOSE_BUTTON,
-    PRIMARY_BUTTON, PLAY_BUTTON, EXPORT_BUTTON,
-    HISTORY_LIST, CLEAR_HISTORY_BUTTON, SUBTITLE_LIST, SUBTITLE_PANEL,
+    PRIMARY_BUTTON, PLAY_BUTTON, STOP_BUTTON, EXPORT_BUTTON,
+    HISTORY_LIST, HISTORY_NAV_BUTTON, CLEAR_HISTORY_BUTTON, SUBTITLE_LIST, SUBTITLE_PANEL,
     VIDEO_CONTAINER, CONTROL_BAR, LOADING_LABEL, MODERN_SCROLLBAR,
 )
 from .base_window import BaseWindow
@@ -53,6 +53,7 @@ from .download_controller import DownloadController
 from .transcribe_controller import TranscribeController
 from .history_manager import HistoryManager
 from .subtitle_manager import SubtitleManager
+from .dict_panel import DictPanel
 
 # ── 导入核心模块 ──────────────────────────────────────────────────────
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -94,10 +95,13 @@ class MainWindow(BaseWindow):
             parent=self,
         )
         self._subtitles = SubtitleManager(self)
+        self._dict_panel = DictPanel(self)
+        self._dict_panel.set_app_root(str(PROJECT_ROOT))
 
         # ── 其他状态变量 ──────────────────────────────────────────────
         self._drag_pos = None
         self._current_video_path: Optional[str] = None
+        self._current_history_index: int = -1  # 历史记录导航索引
         self._download_title: Optional[str] = None
         self._download_duration: Optional[float] = None
         self._pending_video_path: Optional[str] = None
@@ -122,12 +126,38 @@ class MainWindow(BaseWindow):
         self._history.set_list_widget(self.history_list)
         self._subtitles.set_list_widget(self.subtitle_display)
 
+        # 字幕单词点击 → 词典查询
+        self._subtitles.word_clicked.connect(self._dict_panel.lookup_raw)
+
+        # ── 加载词典（自动找 data/ 下最大的 JSON 文件）──────────────
+        dict_path = None
+        data_dir = PROJECT_ROOT / "data"
+        if data_dir.is_dir():
+            candidates = {}
+            for f in data_dir.iterdir():
+                if f.suffix == ".json" and f.stat().st_size > 1000:
+                    candidates[f.name] = f.stat().st_size
+            if candidates:
+                best = max(candidates, key=lambda n: candidates[n])
+                dict_path = str(data_dir / best)
+                logger.info(f"自动选择词典: {best} ({candidates[best]:,} 字节)")
+
+        from core.dict_data import load_dict
+        count = load_dict(dict_path) if dict_path else 0
+        if count > 0:
+            logger.info(f"词典加载完成：{count} 词条")
+        else:
+            logger.warning(f"词典加载失败或文件不存在：{dict_path}")
+
         # ── 加载历史 ────────────────────────────────────────────────────
         self._history.load()
         self._history.item_selected.connect(self._on_history_item_selected)
         self._history.play_requested.connect(self._on_history_play_requested)
         self._history.stop_requested.connect(self._on_history_stop_requested)
         self._history.delete_requested.connect(self._on_history_delete_requested)
+
+        # 历史列表选中变化 → 更新导航按钮状态
+        self.history_list.itemSelectionChanged.connect(self._on_history_selection_changed)
 
         logger.info("主窗口初始化完成")
 
@@ -175,7 +205,10 @@ class MainWindow(BaseWindow):
         right_panel = self._create_right_panel()
         content_splitter.addWidget(right_panel)
 
-        content_splitter.setSizes([240, 900])
+        # ── 右侧第三列：词典查询面板 ────────────────────────────────
+        content_splitter.addWidget(self._dict_panel)
+
+        content_splitter.setSizes([220, 780, 260])
         main_layout.addWidget(content_splitter, stretch=1)
 
         # ═══════════════════════════════════════════════════════════
@@ -187,33 +220,35 @@ class MainWindow(BaseWindow):
     def _create_download_bar(self) -> QWidget:
         """创建下载控制栏"""
         bar = QWidget()
-        bar.setStyleSheet("background-color: #FFFFFF; border-bottom: 1px solid #FFFFFF;")
+        bar.setFixedHeight(68)
+        bar.setStyleSheet("background-color: #FFFFFF; border-bottom: 1px solid #E8F0FE;")
         layout = QHBoxLayout(bar)
-        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setContentsMargins(12, 8, 12, 8)
         layout.setSpacing(12)
 
         # URL 输入框
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText("粘贴视频链接（Bilibili / YouTube 等）")
         self.url_input.setClearButtonEnabled(True)
-        self.url_input.setMinimumHeight(36)
+        self.url_input.setFixedHeight(32)
+        self.url_input.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         layout.addWidget(self.url_input, stretch=4)
 
         # 下载类型选择
         self.format_combo = QComboBox()
         self.format_combo.addItems(["视频", "仅音频"])
-        self.format_combo.setFixedHeight(36)
+        self.format_combo.setFixedHeight(32)
         layout.addWidget(self.format_combo)
 
         # 下载按钮
         self.download_btn = QPushButton("下载")
-        self.download_btn.setFixedSize(100, 36)
+        self.download_btn.setFixedSize(100, 32)
         self.download_btn.setStyleSheet(PRIMARY_BUTTON)
         layout.addWidget(self.download_btn)
 
-        # 进度条
+        # 进度条（与按钮同行，视觉上紧凑）
         self.download_progress = QProgressBar()
-        self.download_progress.setFixedSize(180, 8)
+        self.download_progress.setFixedSize(180, 6)
         self.download_progress.setTextVisible(False)
         layout.addWidget(self.download_progress)
 
@@ -238,11 +273,33 @@ class MainWindow(BaseWindow):
         self.history_list.setStyleSheet(MODERN_SCROLLBAR + HISTORY_LIST)
         layout.addWidget(self.history_list, stretch=1)
 
-        clear_btn = QPushButton("清空记录")
+        # 底部按钮行：导航 + 清空
+        bottom_row = QWidget()
+        bottom_layout = QHBoxLayout(bottom_row)
+        bottom_layout.setContentsMargins(0, 0, 0, 0)
+        bottom_layout.setSpacing(6)
+
+        self.history_prev_btn = QPushButton("◀ 上一个")
+        self.history_prev_btn.setFixedHeight(32)
+        self.history_prev_btn.setEnabled(False)
+        self.history_prev_btn.setStyleSheet(HISTORY_NAV_BUTTON)
+        self.history_prev_btn.clicked.connect(self._on_history_prev)
+        bottom_layout.addWidget(self.history_prev_btn)
+
+        self.history_next_btn = QPushButton("下一个 ▶")
+        self.history_next_btn.setFixedHeight(32)
+        self.history_next_btn.setEnabled(False)
+        self.history_next_btn.setStyleSheet(HISTORY_NAV_BUTTON)
+        self.history_next_btn.clicked.connect(self._on_history_next)
+        bottom_layout.addWidget(self.history_next_btn)
+
+        clear_btn = QPushButton("清空")
         clear_btn.setFixedHeight(32)
         clear_btn.setStyleSheet(CLEAR_HISTORY_BUTTON)
         clear_btn.clicked.connect(self._history.clear)
-        layout.addWidget(clear_btn)
+        bottom_layout.addWidget(clear_btn)
+
+        layout.addWidget(bottom_row)
 
         return panel
 
@@ -307,7 +364,7 @@ class MainWindow(BaseWindow):
         self.stop_btn = QPushButton("⏹ 停止")
         self.stop_btn.setFixedSize(90, 32)
         self.stop_btn.setEnabled(False)
-        self.stop_btn.setStyleSheet(PLAY_BUTTON)
+        self.stop_btn.setStyleSheet(STOP_BUTTON)
         control_layout.addWidget(self.stop_btn)
 
         self.position_slider = QSlider(Qt.Orientation.Horizontal)
@@ -911,6 +968,55 @@ class MainWindow(BaseWindow):
     def _show_exported(self, fmt: str, path: str) -> None:
         self.status_label.setText(f"已导出: {fmt} ({os.path.basename(path)})")
 
+    # ── 历史记录导航 ────────────────────────────────────────────────────────────
+    def _on_history_selection_changed(self) -> None:
+        """列表选中项变化 → 更新导航按钮 enabled 状态"""
+        self._update_nav_buttons_for_current_row()
+
+    def _update_nav_buttons_for_current_row(self) -> None:
+        """根据当前列表选中行更新上/下一个按钮状态"""
+        entries = self._history.get_entries()
+        count = len(entries)
+        if count == 0:
+            self.history_prev_btn.setEnabled(False)
+            self.history_next_btn.setEnabled(False)
+            return
+
+        sel = self.history_list.currentRow()
+        # 选中行可能为 -1（无选中），取当前播放路径所在行
+        if sel < 0 and self._current_video_path:
+            abs_cur = os.path.abspath(self._current_video_path)
+            for i, e in enumerate(entries):
+                if os.path.abspath(e.get("path", "")) == abs_cur:
+                    sel = i
+                    break
+
+        self.history_prev_btn.setEnabled(sel > 0)
+        self.history_next_btn.setEnabled(0 <= sel < count - 1)
+
+    def _on_history_prev(self) -> None:
+        """上一个历史记录"""
+        sel = self.history_list.currentRow()
+        if sel > 0:
+            self.history_list.setCurrentRow(sel - 1)
+            item = self.history_list.item(sel - 1)
+            if item:
+                path = item.data(Qt.ItemDataRole.UserRole)
+                if path and os.path.isfile(path):
+                    self._on_history_item_selected(path)
+
+    def _on_history_next(self) -> None:
+        """下一个历史记录"""
+        entries = self._history.get_entries()
+        sel = self.history_list.currentRow()
+        if sel < len(entries) - 1:
+            self.history_list.setCurrentRow(sel + 1)
+            item = self.history_list.item(sel + 1)
+            if item:
+                path = item.data(Qt.ItemDataRole.UserRole)
+                if path and os.path.isfile(path):
+                    self._on_history_item_selected(path)
+
     # ── 历史记录 ────────────────────────────────────────────────────────────
     def _on_history_item_selected(self, file_path: str) -> None:
         """双击历史项 → 加载视频并自动播放"""
@@ -927,7 +1033,13 @@ class MainWindow(BaseWindow):
         self._current_video_path = file_path
         self._history.set_current(file_path)
 
-        # 立即加载并播放（不用 defer，避免竞态）
+        # 同步导航按钮状态（_refresh_list 不会自动选中当前项）
+        self._update_nav_buttons_for_current_row()
+
+        # 切换视频时清空词典面板
+        self._dict_panel.clear()
+
+        # 立即加载并播放
         self._load_and_play()
 
     def _on_history_play_requested(self, file_path: str) -> None:
@@ -944,12 +1056,14 @@ class MainWindow(BaseWindow):
 
         self._current_video_path = file_path
         self._history.set_current(file_path)
+        self._update_nav_buttons_for_current_row()
         self.status_label.setText("正在加载视频…")
         self.show_loading(self.loading_label)
         QTimer.singleShot(100, self._load_and_play)
 
     def _on_history_stop_requested(self) -> None:
         """右键停止：停止当前播放"""
+        self._dict_panel.clear()
         self._stop_playback()
 
     def _on_history_delete_requested(self, file_path: str) -> None:
@@ -970,7 +1084,9 @@ class MainWindow(BaseWindow):
             if self._current_video_path and os.path.abspath(self._current_video_path) == os.path.abspath(file_path):
                 self._stop_playback()
                 self._current_video_path = None
+                self._dict_panel.clear()
             self._history.remove(file_path)
+            self._update_nav_buttons_for_current_row()
 
     # ── 辅助方法 ────────────────────────────────────────────────────────────
     def _get_download_dir(self) -> str:
