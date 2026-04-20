@@ -9,6 +9,8 @@ from .downloader import (
     DownloaderWorker,
     DownloadResult,
     fetch_video_info,
+    fetch_stream_info,
+    fetch_bilibili_stream_info,
     sanitize_filename,
 )
 
@@ -32,6 +34,8 @@ __all__ = [
     "DownloaderWorker",
     "DownloadResult",
     "fetch_video_info",
+    "fetch_stream_info",
+    "fetch_bilibili_stream_info",
     "sanitize_filename",
     # 转写器
     "TranscriberWorker",
