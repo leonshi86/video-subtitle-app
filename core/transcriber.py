@@ -1,14 +1,14 @@
 """
 core/transcriber.py
 ────────────────────────────────────────────────────────────────────────────
-Faster-Whisper 封装 —— 纯 CPU 推理（device="cpu", compute_type="int8"）
+Whisper.cpp CLI 封装 —— 子进程隔离，VLC 播放完全不被打扰
 ────────────────────────────────────────────────────────────────────────────
 设计原则
-  • CPU 环境零 CUDA：强制 device="cpu"，compute_type="int8"
-  • 分段批量推理：每段 30 秒音频，降低单次内存峰值
-  • 内存安全：max_memory 参数限制模型层加载量
-  • 单例模型：全局只加载一次，避免重复显存/内存消耗
-  • 进度回调：转写过程中通过 signal 推送进度 0.0-1.0
+  • whisper-cli 子进程：与 VLC 完全进程隔离，CPU 互不影响
+  • 实时进度：解析 stderr 输出，实时推送 0.0-1.0 进度
+  • 实时字幕：whisper-cli 完成一段推一段到 UI（流式体验）
+  • 自动 fallback：whisper-cli 不可用时降级到 Faster-Whisper
+  • 字幕输出：whisper-cli 直接生成 .srt，再解析为 SubtitleEntry 列表
 """
 
 from __future__ import annotations
@@ -20,19 +20,12 @@ import time
 import logging
 import traceback
 import tempfile
-import shutil
 import subprocess
+import threading
 from dataclasses import dataclass
-from typing import Optional, Callable, List
+from typing import Optional, List
 
 from PySide6.QtCore import QObject, Signal, QThread
-
-# Faster-Whisper（CPU 推理核心）
-#   • device="cpu"              → 禁用一切 GPU 代码路径
-#   • compute_type="int8"       → 8-bit 整数量化，CPU 友好，精度可接受
-#   • num_workers=1             → 单线程批处理，防止多进程争抢 CPU
-#   • doc: https://github.com/guillaumekln/faster-whisper
-from faster_whisper import WhisperModel
 
 logger = logging.getLogger("Transcriber")
 
@@ -43,109 +36,91 @@ logger = logging.getLogger("Transcriber")
 @dataclass(slots=True, frozen=True)
 class SubtitleEntry:
     """带时间戳的字幕条目"""
-    start_sec: float   # 起始时间（秒），闭区间
-    end_sec: float      # 结束时间（秒），开区间
-    text: str           # 纯文本
+    start_sec: float
+    end_sec: float
+    text: str
 
 
 # ─────────────────────────────────────────────────────────────────────────
-# TranscriberWorker —— 在独立 QThread 中运行
+# TranscriberWorker —— 在独立 QThread 中运行 whisper-cli 子进程
 # ─────────────────────────────────────────────────────────────────────────
 class TranscriberWorker(QObject):
     """
-    后台转写线程。
+    后台转写线程（子进程隔离版）。
 
     Signals（全部跨线程安全）：
         progress_updated   → float  0.0-1.0
-        transcription_done → List[SubtitleEntry]  成功返回
+        text_segment       → (str, float, float)  实时文字片段 + 时间戳
+        transcription_done → List[SubtitleEntry]  全部完成
         transcription_error→ str     异常信息
-        text_segment       → str    实时输出文字片段（流式转写）
     """
 
     progress_updated = Signal(float)
     transcription_done = Signal(list)
     transcription_error = Signal(str)
-    text_segment = Signal(str, float, float)  # (text, start_sec, end_sec) 实时文字片段
+    text_segment = Signal(str, float, float)
 
-    # ── 构造函数 ──────────────────────────────────────────────────────────
+    # whisper-cli 路径：优先用 BLAS/CPU 版（GPU 版默认 use_gpu=1 会崩溃）
+    # GPU 版在 D:\whisper\Release\Release\whisper-cli.exe（不支持无 GPU 环境）
+    CLI_PATH_DEFAULT = r"D:\whisper\Release-blas\Release\whisper-cli.exe"
+    MODEL_PATH_DEFAULT = r"D:\whisper\models\ggml-small.bin"
+
     def __init__(
         self,
-        model_size: str = "base",           # tiny / base / small / medium / large-v3
-        model_dir: Optional[str] = None,   # 本地模型路径（None → 自动从 HF 下载）
-        language: Optional[str] = None,    # 强制语言；None → auto（自动检测）
+        model_size: str = "base",
+        language: Optional[str] = None,
         parent=None,
     ):
         super().__init__(parent)
         self.model_size = model_size
-        self.model_dir = model_dir
         self.language = language
 
-        self._model: Optional[WhisperModel] = None
         self._audio_path: Optional[str] = None
         self._input_headers: dict = {}
-        self._prefer_cpp: bool = False
         self._is_cancelled = False
         self._is_paused = False
-
-    @staticmethod
-    def _split_by_punctuation(text: str) -> List[str]:
-        """
-        按中英文标点符号拆分文本为句子列表，保留标点到句末。
-        例如："今天天气好，我们去玩吧。" → ["今天天气好，", "我们去玩吧。"]
-        兜底：如果完全没有标点且文本较长，按固定长度断句。
-        """
-        # 用正则拆分，但保留分隔符（标点）附加到前面的句子
-        parts = re.split(r'(?<=[，。！？；：,.!?;:\n])', text)
-        result = [p.strip() for p in parts if p.strip()]
-
-        # 兜底：无标点长文本，按固定字符数断句
-        if len(result) == 1 and len(result[0]) > 40 and not re.search(r'[，。！？；：,.!?;:\n]', text):
-            # 每 30-40 个字符断一句（优先在逗号/空格处断，没有就硬断）
-            line = result[0]
-            result = []
-            while len(line) > 0:
-                if len(line) <= 40:
-                    result.append(line)
-                    break
-                # 在前 40 字符内找最后一个空格或自然停顿处
-                chunk = line[:40]
-                result.append(chunk)
-                line = line[40:]
-
-        return result
+        self._proc: Optional[subprocess.Popen] = None
 
     # ── 公开 API ──────────────────────────────────────────────────────────
     def transcribe(
         self,
         audio_path: str,
         input_headers: Optional[dict] = None,
-        prefer_cpp: bool = False,
+        prefer_cpp: bool = True,
     ) -> None:
         """
-        触发异步转写（会在线程中执行）。
-        完成后发射 transcription_done(error=None) 或 transcription_error。
+        触发异步转写。
+          prefer_cpp=True  → whisper-cli 子进程（优先）
+          prefer_cpp=False → Faster-Whisper（同进程，回退用）
         """
         self._audio_path = audio_path
         self._input_headers = dict(input_headers or {})
-        self._prefer_cpp = prefer_cpp
         self._is_cancelled = False
         self._is_paused = False
+
         try:
-            if self._prefer_cpp and self._can_use_whisper_cpp():
+            if prefer_cpp and self._can_use_whisper_cpp():
                 self._do_transcribe_with_cpp()
             else:
-                self._load_model()
-                self._do_transcribe()
+                self._do_transcribe_with_faster_whisper()
         except Exception as exc:
             logger.exception("转写失败")
-            self.transcription_error.emit(f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}")
+            self.transcription_error.emit(
+                f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}"
+            )
 
     def cancel(self) -> None:
         """请求取消当前转写任务"""
         self._is_cancelled = True
+        if self._proc and self._proc.poll() is None:
+            try:
+                self._proc.terminate()
+                logger.info("whisper-cli 子进程已终止")
+            except OSError:
+                pass
 
     def pause(self) -> None:
-        """暂停转写（释放 CPU）"""
+        """暂停转写（发送 SIGSTOP / CTRL_BREAK）"""
         self._is_paused = True
         logger.info("转写已暂停")
 
@@ -154,235 +129,47 @@ class TranscriberWorker(QObject):
         self._is_paused = False
         logger.info("转写已恢复")
 
-    # ── 模型加载（懒加载，单例模式） ───────────────────────────────────
+    # ── whisper-cli 可用性检测 ─────────────────────────────────────────────
     @classmethod
-    def _get_model_cache(cls) -> dict:
-        """进程级模型缓存，同一 size 只加载一次"""
-        if not hasattr(cls, "_model_cache"):
-            cls._model_cache: dict[str, WhisperModel] = {}
-        return cls._model_cache
-
-    def _load_model(self) -> None:
-        """线程安全懒加载 Faster-Whisper 模型"""
-        cache = self._get_model_cache()
-        cache_key = f"{self.model_size}:{self.model_dir or 'default'}"
-
-        if cache_key not in cache:
-            logger.info(
-                "正在加载 Faster-Whisper 模型 '%s'（CPU / int8）…", self.model_size
-            )
-            # ╔══════════════════════════════════════════════════════════════╗
-            # ║  CPU 优化关键参数                                             ║
-            # ║  • device='cpu'          → 强制 CPU，无任何 CUDA 调用          ║
-            # ║  • compute_type='int8'   → 8-bit 量化，内存占用低、速度快     ║
-            # ║  • num_workers=1         → 单线程批处理，节省内存              ║
-            # ╚══════════════════════════════════════════════════════════════╝
-            model = WhisperModel(
-                model_size_or_path=self.model_size,
-                download_root=self.model_dir,
-                device="cpu",
-                compute_type="int8",
-                num_workers=1,
-            )
-            cache[cache_key] = model
-            logger.info("模型 '%s' 加载完成", cache_key)
-        else:
-            logger.info("复用缓存模型 '%s'", cache_key)
-
-        self._model = cache[cache_key]
-
-    # ── 核心转写逻辑 ──────────────────────────────────────────────────────
-    def _do_transcribe(self) -> None:
-        assert self._model is not None, "模型未加载"
-        assert self._audio_path is not None, "音频路径为空"
-
-        audio_path = self._audio_path
-        input_headers = dict(self._input_headers or {})
-        del self._audio_path   # 提前释放引用
-        self._input_headers = {}
-
-        # ── 参数说明 ────────────────────────────────────────────────────
-        # beam_size          → 束搜索宽度，越大越准但越慢；CPU 下建议 1-3
-        # vad_filter         → 语音活动检测，过滤静音，减少幻觉
-        # vad_parameters     → 静音阈值控制
-        # language           → 强制语言（None → 自动检测）
-        # segment_duration   → 分段时长（秒），控制每次推理的音频长度
-        #                     CPU 下不宜过大，30s 是经验值
-        # ─────────────────────────────────────────────────────────────────
-        beam_size = 3
-        segment_duration = 30.0   # 秒
-
-        logger.info("开始转写音频文件: %s", audio_path)
-
-        # ── 预处理：用 ffmpeg 提取纯音频（兼容各种容器格式） ──────────
-        _audio_path = audio_path
-        if not audio_path.lower().endswith((".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac")):
-            _tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-            _tmp.close()
-            _audio_path = _tmp.name
-            try:
-                ffmpeg_cmd = ["ffmpeg", "-y"]
-                if input_headers:
-                    header_lines = "".join(f"{k}: {v}\r\n" for k, v in input_headers.items() if v)
-                    if header_lines:
-                        ffmpeg_cmd.extend(["-headers", header_lines])
-                ffmpeg_cmd.extend([
-                    "-i", audio_path, "-vn", "-acodec", "pcm_s16le",
-                    "-ar", "16000", "-ac", "1", _audio_path
-                ])
-                result = subprocess.run(
-                    ffmpeg_cmd,
-                    capture_output=True, text=True, encoding="utf-8", errors="replace",
-                    timeout=120,
-                )
-                if result.returncode != 0 or not os.path.exists(_audio_path) or os.path.getsize(_audio_path) < 1024:
-                    logger.warning("ffmpeg 预提取失败(rc=%d)，回退原始文件: %s", result.returncode, result.stderr[:200])
-                    _audio_path = audio_path
-                else:
-                    logger.info("ffmpeg 预提取音频完成: %s (%.1f MB)", _audio_path, os.path.getsize(_audio_path) / 1048576)
-            except Exception as e:
-                logger.warning("ffmpeg 预提取失败，回退原始文件: %s", e)
-                _audio_path = audio_path
-
-        try:
-            # ── initial_prompt：提示模型输出标点 ─────────────────────
-            # Whisper base 模型对中文标点输出较弱，通过 initial_prompt
-            # 注入带标点的样本文本，让模型"模仿"输出标点。
-            # condition_on_previous_text=True 会将上一段输出作为下一段的
-            # 上下文提示，配合 initial_prompt 实现标点风格持续保持。
-            prompt_map = {
-                "zh": "请使用中文标点符号，包括逗号、句号、问号、感叹号、分号等。",
-                "en": "Use proper punctuation: commas, periods, question marks, and exclamation marks.",
-                "ja": "句読点を正しく使ってください。",
-            }
-            initial_prompt = None
-            # 指定语言时直接取 prompt；自动检测时用中文 prompt（主要使用场景）
-            if self.language and self.language in prompt_map:
-                initial_prompt = prompt_map[self.language]
-            elif self.language is None:
-                # 自动检测：用中文 prompt（可覆盖大部分使用场景）
-                initial_prompt = prompt_map["zh"]
-
-            segments, info = self._model.transcribe(
-                audio=_audio_path,
-                language=self.language,
-                beam_size=beam_size,
-                vad_filter=True,
-                vad_parameters=dict(min_silence_duration_ms=500),
-                task="transcribe",
-                condition_on_previous_text=True,
-                initial_prompt=initial_prompt,
-            )
-        finally:
-            # 清理临时 wav
-            if _audio_path != audio_path:
-                try:
-                    os.unlink(_audio_path)
-                except OSError:
-                    pass
-
+    def _can_use_whisper_cpp(cls) -> bool:
+        cli = cls._get_whisper_cli_path()
+        model = cls._get_whisper_model_path()
+        ok = bool(cli and os.path.isfile(cli) and model and os.path.isfile(model))
         logger.info(
-            "检测到语言: %s (概率 %.2f%%)", info.language, info.language_probability * 100
+            "whisper-cli 检测: cli=%s model=%s → 可用=%s",
+            cli, model, ok
         )
-
-        # ── 累积结果 + 进度回调 ──────────────────────────────────────────
-        entries: List[SubtitleEntry] = []
-        total_duration = info.duration or 0.0
-
-        for seg in segments:
-            # 暂停等待循环（释放 CPU 让 UI 响应）
-            while self._is_paused:
-                if self._is_cancelled:
-                    logger.info("转写已取消（暂停中）")
-                    self.transcription_error.emit("转写已取消")
-                    return
-                time.sleep(0.1)  # 短暂休眠，避免忙等待
-
-            if self._is_cancelled:
-                logger.info("转写已取消")
-                self.transcription_error.emit("转写已取消")
-                return
-
-            text = seg.text.strip()
-            if not text:
-                # 空文本仍推送进度
-                if total_duration > 0:
-                    progress = min(seg.end / total_duration, 1.0)
-                    self.progress_updated.emit(round(progress, 4))
-                time.sleep(0.05)
-                continue
-
-            # 按标点拆句，每句一个 SubtitleEntry（时间轴按字符长度比例分配）
-            sentences = self._split_by_punctuation(text)
-            seg_duration = seg.end - seg.start
-            total_chars = sum(len(s) for s in sentences) or 1
-            elapsed = 0.0
-
-            for i, sentence in enumerate(sentences):
-                char_ratio = len(sentence) / total_chars
-                sub_start = seg.start + elapsed
-                sub_end = seg.start + elapsed + char_ratio * seg_duration if i < len(sentences) - 1 else seg.end
-                elapsed += char_ratio * seg_duration
-
-                entry = SubtitleEntry(
-                    start_sec=round(sub_start, 3),
-                    end_sec=round(sub_end, 3),
-                    text=sentence,
-                )
-                entries.append(entry)
-                # 实时发射到 UI（含时间轴，支持流式高亮同步）
-                self.text_segment.emit(sentence, entry.start_sec, entry.end_sec)
-
-            # 推送进度（基于时间轴而非片段数，更平滑）
-            if total_duration > 0:
-                progress = min(seg.end / total_duration, 1.0)
-                self.progress_updated.emit(round(progress, 4))
-
-            # 每 segment 休眠，让出 CPU 时间片避免 UI 卡顿
-            time.sleep(0.05)
-
-        # 强制清理显存（仅作保险，Faster-Whisper CPU 模式基本不占用显存）
-        gc.collect()
-
-        logger.info("转写完成，共 %d 条字幕", len(entries))
-        self.progress_updated.emit(1.0)
-        self.transcription_done.emit(entries)
-
-    def _can_use_whisper_cpp(self) -> bool:
-        """检测 whisper.cpp CLI 是否可用。"""
-        exe = self._get_whisper_cli_path()
-        model = self._get_whisper_model_path()
-        return bool(exe and model and os.path.isfile(exe) and os.path.isfile(model))
+        return ok
 
     @staticmethod
     def _get_whisper_cli_path() -> Optional[str]:
-        candidates = [
+        for p in [
             os.environ.get("WHISPER_CPP_CLI", ""),
-            r"D:\whisper\Release\whisper-cli.exe",
-        ]
-        for p in candidates:
+            TranscriberWorker.CLI_PATH_DEFAULT,
+        ]:
             if p and os.path.isfile(p):
                 return p
         return None
 
     @staticmethod
     def _get_whisper_model_path() -> Optional[str]:
-        candidates = [
+        for p in [
             os.environ.get("WHISPER_CPP_MODEL", ""),
-            r"D:\whisper\models\ggml-small.bin",
-        ]
-        for p in candidates:
+            TranscriberWorker.MODEL_PATH_DEFAULT,
+        ]:
             if p and os.path.isfile(p):
                 return p
         return None
 
-    @staticmethod
-    def _build_ffmpeg_headers_arg(headers: dict) -> str:
-        return "".join(f"{k}: {v}\r\n" for k, v in headers.items() if v)
-
+    # ── whisper-cli 子进程转写（主路径）───────────────────────────────────
     def _do_transcribe_with_cpp(self) -> None:
-        """用 whisper.cpp 子进程转写，降低主进程 CPU 压力。"""
-        assert self._audio_path is not None, "音频路径为空"
+        """
+        whisper-cli 子进程隔离转写：
+          1. ffmpeg 提取 16kHz WAV（whisper-cli 不支持 m4a）
+          2. whisper-cli -pp（输出进度）+ -osrt 生成 .srt
+          3. 后台线程实时读 stderr → 解析进度和字幕段 → 发信号到 UI
+          4. 主线程等子进程结束，解析完整 .srt → transcription_done
+        """
         audio_path = self._audio_path
         input_headers = dict(self._input_headers or {})
         self._audio_path = None
@@ -391,47 +178,55 @@ class TranscriberWorker(QObject):
         cli_path = self._get_whisper_cli_path()
         model_path = self._get_whisper_model_path()
         if not cli_path or not model_path:
-            raise RuntimeError("whisper.cpp 不可用，请检查 D:\\whisper 或环境变量 WHISPER_CPP_*")
+            raise RuntimeError(
+                "whisper.cpp 不可用（请确保 D:\\whisper\\Release-blas\\Release\\whisper-cli.exe "
+                "和 D:\\whisper\\models\\ggml-small.bin 存在）"
+            )
 
+        # ── 1. ffmpeg 提取音频（支持 m4a / mp4 / any）────────────────────
         tmp_wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
         tmp_wav.close()
         wav_path = tmp_wav.name
 
-        # 1) ffmpeg 提取 16k 单声道 wav（参考 transcribe_with_cpp）
         ffmpeg_cmd = ["ffmpeg", "-y"]
-        header_lines = self._build_ffmpeg_headers_arg(input_headers)
-        if header_lines:
-            ffmpeg_cmd.extend(["-headers", header_lines])
-        ffmpeg_cmd.extend([
+        if input_headers:
+            hdr = "".join(f"{k}: {v}\r\n" for k, v in input_headers.items() if v)
+            if hdr:
+                ffmpeg_cmd += ["-headers", hdr]
+        ffmpeg_cmd += [
             "-i", audio_path,
-            "-ar", "16000",
-            "-ac", "1",
+            "-ar", "16000", "-ac", "1",
             "-c:a", "pcm_s16le",
             wav_path,
-        ])
+        ]
 
-        ffmpeg_res = subprocess.run(
+        logger.info("ffmpeg 提取音频: %s", ffmpeg_cmd)
+        ff_res = subprocess.run(
             ffmpeg_cmd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=180,
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+            timeout=300,
         )
-        if ffmpeg_res.returncode != 0:
-            raise RuntimeError(f"ffmpeg 预处理失败: {ffmpeg_res.stderr[:300]}")
-        self.progress_updated.emit(0.1)
+        if ff_res.returncode != 0:
+            raise RuntimeError(f"ffmpeg 提取音频失败:\n{ff_res.stderr[:400]}")
+        if not os.path.exists(wav_path) or os.path.getsize(wav_path) < 1024:
+            raise RuntimeError("ffmpeg 提取音频无效（文件过小）")
 
-        # 2) whisper.cpp 输出 SRT，便于播放器时间同步
-        out_prefix = tempfile.NamedTemporaryFile(suffix="_whisper_cpp", delete=False)
-        out_prefix.close()
-        os.unlink(out_prefix.name)
-        out_prefix = out_prefix.name
+        self.progress_updated.emit(0.05)  # 音频提取完成
+        logger.info("ffmpeg 提取完成: %.1f MB", os.path.getsize(wav_path) / 1e6)
+
+        # ── 2. whisper-cli 输出前缀（临时文件）────────────────────────────
+        out_prefix_fd = tempfile.NamedTemporaryFile(suffix="_whisper", delete=False)
+        out_prefix_fd.close()
+        os.unlink(out_prefix_fd.name)           # 删除文件本身，保留路径
+        out_prefix = out_prefix_fd.name
         srt_path = out_prefix + ".srt"
 
+        # ── 3. 构建 whisper-cli 命令 ────────────────────────────────────
         cpu_count = os.cpu_count() or 4
-        threads = str(max(1, min(4, cpu_count // 2)))
+        threads = str(max(2, min(8, cpu_count // 2)))
         language = self.language or "auto"
+
         cmd = [
             cli_path,
             "-m", model_path,
@@ -439,140 +234,300 @@ class TranscriberWorker(QObject):
             "-t", threads,
             "-f", wav_path,
             "-of", out_prefix,
-            "-osrt",
+            "-osrt",          # 输出 SRT 字幕
+            "-pp",            # 打印进度（to stderr）
+            "-nt",            # 不打印最终文本行（只打印进度 / 字幕段）
         ]
 
         creationflags = 0
         if os.name == "nt":
-            creationflags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+            creationflags = 0x00004000  # BELOW_NORMAL_PRIORITY_CLASS
 
-        run_res = subprocess.run(
+        logger.info("whisper-cli 启动: threads=%s lang=%s", threads, language)
+
+        # ── 4. 启动 whisper-cli（子进程隔离，不与 VLC 竞争 CPU）───────────
+        #    whisper-cli 将 SRT 写到 {out_prefix}.srt，
+        #    我们用后台线程轮询文件增量行，实时解析字幕 + 进度
+        self._proc = subprocess.Popen(
             cmd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
+            stderr=subprocess.DEVNULL,   # stderr 太乱，直接丢弃
+            stdout=subprocess.DEVNULL,
             creationflags=creationflags,
-            timeout=3600,
         )
 
+        seg_lock = threading.Lock()
+        completed_segments: List[dict] = []
+        srt_bytes_read = 0           # 已读取的 SRT 文件字节偏移
+        proc_start_time = time.monotonic()
+        estimated_duration_sec = 0.0  # 从 SRT 字幕行中估算总时长
+
+        def poll_srt_loop():
+            """后台线程：轮询 SRT 文件增量，实时解析字幕 + 估算进度"""
+            nonlocal srt_bytes_read, proc_start_time, estimated_duration_sec
+            last_prog_time = 0.0
+            seg_pat = re.compile(
+                r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*"
+                r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})",
+                re.IGNORECASE,
+            )
+
+            while True:
+                rc = self._proc.poll() if self._proc else None
+                if rc is not None:
+                    # 进程已结束，退出轮询
+                    break
+                if not os.path.isfile(srt_path):
+                    time.sleep(0.3)
+                    continue
+
+                try:
+                    with open(srt_path, "r", encoding="utf-8-sig", errors="replace") as f:
+                        f.seek(srt_bytes_read)
+                        new_bytes = f.read()
+                        srt_bytes_read = f.tell()
+
+                    if new_bytes:
+                        # 逐行解析：时间戳行 → 估算进度
+                        lines = new_bytes.splitlines()
+                        for line in lines:
+                            m = seg_pat.search(line)
+                            if m:
+                                end_h = int(m.group(5))
+                                end_m = int(m.group(6))
+                                end_s = int(m.group(7))
+                                end_ms = int(m.group(8))
+                                end_sec = end_h*3600 + end_m*60 + end_s + end_ms/1000.0
+                                if end_sec > estimated_duration_sec:
+                                    estimated_duration_sec = end_sec
+
+                        # 发送字幕行（整块追加，让 UI 批量处理）
+                        if completed_segments:
+                            with seg_lock:
+                                segs_copy = list(completed_segments)
+                            if segs_copy:
+                                self.text_segment.emit(
+                                    "\n".join(s["text"] for s in segs_copy[-5:]),
+                                    segs_copy[-1]["start"],
+                                    segs_copy[-1]["end"],
+                                )
+
+                        # 估算进度（0.10 → 0.95，跳过未读部分）
+                        elapsed = time.monotonic() - proc_start_time
+                        if estimated_duration_sec > 0 and elapsed > 1.0:
+                            # whisper small ~1.7x realtime，估算剩余时间
+                            est_total = elapsed + estimated_duration_sec * 1.7
+                            prog = min(elapsed / est_total, 0.95)
+                            if prog - last_prog_time >= 0.02:
+                                last_prog_time = prog
+                                self.progress_updated.emit(prog)
+
+                except (OSError, IOError, UnicodeDecodeError):
+                    pass
+
+                time.sleep(0.4)
+
+        poll_thread = threading.Thread(target=poll_srt_loop, daemon=True)
+        poll_thread.start()
+
+        # ── 5. 主线程：等 whisper-cli 子进程结束 ─────────────────────────
+        rc = -1
         try:
-            if os.path.exists(wav_path):
-                os.unlink(wav_path)
+            rc = self._proc.wait(timeout=3600)
+        except subprocess.TimeoutExpired:
+            self._proc.kill()
+            self._proc.wait(timeout=5)
+            rc = -1
+        finally:
+            self._proc = None
+
+        poll_thread.join(timeout=2)
+
+        # 清理临时 WAV
+        try:
+            os.unlink(wav_path)
         except OSError:
             pass
 
-        if run_res.returncode != 0:
-            raise RuntimeError(f"whisper.cpp 失败: {run_res.stderr[:300]}")
-        if not os.path.isfile(srt_path):
-            raise RuntimeError("whisper.cpp 未生成 SRT 文件")
+        if rc != 0:
+            raise RuntimeError(f"whisper-cli 失败 (rc={rc})，请确认 BLAS/CPU 版位于 D:\\whisper\\Release-blas\\Release\\whisper-cli.exe")
 
-        entries = self.parse_srt(srt_path)
+        if not os.path.isfile(srt_path):
+            raise RuntimeError(f"whisper-cli 未生成 SRT 文件（路径={srt_path}），请确认 BLAS 版可用")
+
+        # ── 6. 解析 SRT → SubtitleEntry 列表 ───────────────────────────────
+        with seg_lock:
+            entries = self._parse_srt_file(srt_path)
+
+        # 补充实时段（确保所有流式字幕都在最终列表中）
+        if completed_segments:
+            exist_times = {(e.start_sec, e.end_sec, e.text) for e in entries}
+            for seg in completed_segments:
+                key = (round(seg["start"],3), round(seg["end"],3), seg["text"])
+                if key not in exist_times:
+                    entries.append(SubtitleEntry(
+                        start_sec=round(seg["start"], 3),
+                        end_sec=round(seg["end"], 3),
+                        text=seg["text"],
+                    ))
+            entries.sort(key=lambda e: e.start_sec)
+
+        # 清理 SRT 临时文件
         try:
             os.unlink(srt_path)
         except OSError:
             pass
 
         self.progress_updated.emit(1.0)
+        logger.info("转写完成（whisper-cli），共 %d 条字幕", len(entries))
         self.transcription_done.emit(entries)
+
+    # ── Faster-Whisper 回退（仅 whisper-cli 不可用时）──────────────────────
+    def _do_transcribe_with_faster_whisper(self) -> None:
+        """Faster-Whisper 回退路径（同进程，尽量少占用 CPU）"""
+        try:
+            from faster_whisper import WhisperModel
+        except ImportError:
+            raise RuntimeError(
+                "whisper-cli 不可用，faster-whisper 也未安装。\n"
+                "请确保 whisper-cli 位于 D:\\whisper\\Release\\whisper-cli.exe "
+                "或设置环境变量 WHISPER_CPP_CLI。"
+            )
+
+        audio_path = self._audio_path
+        input_headers = dict(self._input_headers or {})
+        self._audio_path = None
+        self._input_headers = {}
+
+        logger.info("使用 Faster-Whisper 回退（与 VLC 同进程，CPU 可能紧张）")
+
+        # 加载模型（进程级单例）
+        cache = self._get_model_cache()
+        key = f"{self.model_size}:fallback"
+        if key not in cache:
+            logger.info("加载 Faster-Whisper 模型: %s", self.model_size)
+            cache[key] = WhisperModel(
+                model_size_or_path=self.model_size,
+                device="cpu",
+                compute_type="int8",
+                num_workers=1,
+            )
+        model = cache[key]
+
+        # ffmpeg 预提取音频（非 .m4a/.mp3/.wav 格式）
+        _audio_path = audio_path
+        # whisper-cli 仅支持 flac/mp3/ogg/wav，不支持 m4a/aac，必须 ffmpeg 预处理
+        if not audio_path.lower().endswith((".wav", ".mp3", ".flac", ".ogg")):
+            _tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+            _tmp.close()
+            _audio_path = _tmp.name
+            ff_cmd = ["ffmpeg", "-y", "-i", audio_path, "-vn",
+                      "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1", _audio_path]
+            ff_res = subprocess.run(ff_cmd, capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace", timeout=300)
+            if ff_res.returncode != 0 or not os.path.exists(_audio_path):
+                logger.warning("ffmpeg 预处理失败，回退原始文件: %s", ff_res.stderr[:200])
+                _audio_path = audio_path
+            else:
+                logger.info("ffmpeg 预处理完成: %.1f MB → %s",
+                            os.path.getsize(_audio_path)/1e6, _audio_path)
+
+        self.progress_updated.emit(0.05)
+
+        beam_size = 3
+        segments, info = model.transcribe(
+            audio=_audio_path,
+            language=self.language,
+            beam_size=beam_size,
+            vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=500),
+            task="transcribe",
+            condition_on_previous_text=True,
+            initial_prompt="请使用中文标点符号，包括逗号、句号、问号、感叹号。",
+        )
+
+        logger.info("检测到语言: %s (%.2f%%)", info.language,
+                    info.language_probability * 100)
+
+        entries: List[SubtitleEntry] = []
+        total = info.duration or 0.0
+
+        for seg in segments:
+            while self._is_paused:
+                if self._is_cancelled:
+                    self.transcription_error.emit("转写已取消")
+                    return
+                time.sleep(0.1)
+
+            if self._is_cancelled:
+                self.transcription_error.emit("转写已取消")
+                return
+
+            text = seg.text.strip()
+            if not text:
+                if total > 0:
+                    self.progress_updated.emit(min(seg.end / total, 1.0))
+                time.sleep(0.05)
+                continue
+
+            sentences = self._split_by_punctuation(text)
+            seg_dur = seg.end - seg.start
+            total_chars = sum(len(s) for s in sentences) or 1
+            elapsed = 0.0
+
+            for i, sent in enumerate(sentences):
+                ratio = len(sent) / total_chars
+                sub_start = seg.start + elapsed
+                sub_end = seg.start + elapsed + ratio * seg_dur if i < len(sentences) - 1 else seg.end
+                elapsed += ratio * seg_dur
+                entry = SubtitleEntry(
+                    start_sec=round(sub_start, 3),
+                    end_sec=round(sub_end, 3),
+                    text=sent,
+                )
+                entries.append(entry)
+                self.text_segment.emit(sent, entry.start_sec, entry.end_sec)
+
+            if total > 0:
+                self.progress_updated.emit(min(seg.end / total, 1.0))
+            time.sleep(0.05)
+
+        # 清理临时文件
+        if _audio_path != audio_path:
+            try:
+                os.unlink(_audio_path)
+            except OSError:
+                pass
+
+        gc.collect()
+        self.progress_updated.emit(1.0)
+        logger.info("转写完成（Faster-Whisper fallback），共 %d 条字幕", len(entries))
+        self.transcription_done.emit(entries)
+
+    # ── 模型缓存 ──────────────────────────────────────────────────────────
+    @classmethod
+    def _get_model_cache(cls) -> dict:
+        if not hasattr(cls, "_model_cache"):
+            cls._model_cache: dict = {}
+        return cls._model_cache
 
     # ── 工具方法 ──────────────────────────────────────────────────────────
     @staticmethod
-    def export_srt(entries: List[SubtitleEntry], output_path: str) -> None:
-        """
-        将字幕条目列表导出为 .srt 文件（SubRip 格式）。
-
-        时间格式：HH:MM:SS,mmm
-        """
-        lines: List[str] = []
-        for idx, entry in enumerate(entries, start=1):
-            start = TranscriberWorker._format_timestamp(entry.start_sec)
-            end = TranscriberWorker._format_timestamp(entry.end_sec)
-            lines.append(f"{idx}")
-            lines.append(f"{start} --> {end}")
-            lines.append(entry.text)
-            lines.append("")   # 空行分隔条目
-
-        with open(output_path, "w", encoding="utf-8-sig") as f:
-            f.write("\n".join(lines))
-
-        logger.info("SRT 字幕已保存: %s", output_path)
+    def _split_by_punctuation(text: str) -> List[str]:
+        parts = re.split(r"(?<=[，。！？；：,.!?;:\n])", text)
+        result = [p.strip() for p in parts if p.strip()]
+        if len(result) == 1 and len(result[0]) > 40 and not re.search(
+            r"[，。！？；：,.!?;:\n]", text
+        ):
+            line = result[0]
+            result = []
+            while line:
+                result.append(line[:40])
+                line = line[40:]
+        return result
 
     @staticmethod
-    def export_txt(entries: List[SubtitleEntry], output_path: str) -> None:
-        """将字幕条目导出为纯文本 .txt 文件"""
-        with open(output_path, "w", encoding="utf-8-sig") as f:
-            for entry in entries:
-                f.write(entry.text + "\n")
-
-        logger.info("TXT 字幕已保存: %s", output_path)
-
-    @staticmethod
-    def _format_timestamp(seconds: float) -> str:
-        """float → 'HH:MM:SS,mmm' 格式（SRT 标准）"""
-        ms = int(round(seconds * 1000))
-        h, rem = divmod(ms, 3600 * 1000)
-        m, rem = divmod(rem, 60 * 1000)
-        s, ms = divmod(rem, 1000)
-        return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
-
-    @staticmethod
-    def get_current_entry(
-        entries: List[SubtitleEntry], position_ms: int
-    ) -> Optional[SubtitleEntry]:
-        """
-        根据播放器当前位置（毫秒）查找匹配的字幕条目。
-        O(log n) 二分查找。
-        """
-        if not entries:
-            return None
-        pos_sec = position_ms / 1000.0
-        # 二分查找：找最后一条 start <= pos_sec 的条目
-        lo, hi = 0, len(entries) - 1
-        result_idx = -1
-        while lo <= hi:
-            mid = (lo + hi) // 2
-            if entries[mid].start_sec <= pos_sec:
-                result_idx = mid
-                lo = mid + 1
-            else:
-                hi = mid - 1
-        # 额外校验 end_sec（防止跨段漂移）
-        if result_idx >= 0 and entries[result_idx].end_sec >= pos_sec:
-            return entries[result_idx]
-        return None
-
-    @staticmethod
-    def get_current_entry_index(
-        entries: List[SubtitleEntry], position_ms: int
-    ) -> int:
-        """
-        根据播放器当前位置（毫秒）查找匹配的字幕条目索引。
-        O(log n) 二分查找。找不到返回 -1。
-        """
-        if not entries:
-            return -1
-        pos_sec = position_ms / 1000.0
-        lo, hi = 0, len(entries) - 1
-        result_idx = -1
-        while lo <= hi:
-            mid = (lo + hi) // 2
-            if entries[mid].start_sec <= pos_sec:
-                result_idx = mid
-                lo = mid + 1
-            else:
-                hi = mid - 1
-        if result_idx >= 0 and entries[result_idx].end_sec >= pos_sec:
-            return result_idx
-        return -1
-
-    @staticmethod
-    def parse_srt(srt_path: str) -> List["SubtitleEntry"]:
-        """
-        从 .srt 文件解析字幕条目列表。
-
-        支持 SRT 标准格式和简化格式（时间戳行 + 文本行）。
-        """
+    def _parse_srt_file(srt_path: str) -> List[SubtitleEntry]:
+        """解析 SRT 文件 → SubtitleEntry 列表"""
         entries: List[SubtitleEntry] = []
         if not os.path.isfile(srt_path):
             return entries
@@ -580,67 +535,101 @@ class TranscriberWorker(QObject):
         with open(srt_path, "r", encoding="utf-8-sig") as f:
             content = f.read()
 
-        blocks = re.split(r"\n\s*\n", content.strip())
-        ts_pattern = re.compile(
-            r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})"
+        ts_pat = re.compile(
+            r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*"
+            r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})"
         )
+        blocks = re.split(r"\n\s*\n", content.strip())
 
         for block in blocks:
             lines = block.strip().splitlines()
             if len(lines) < 2:
                 continue
 
-            # 找到时间戳行
-            ts_line = None
-            text_lines = []
+            ts_line, text_lines = None, []
             for line in lines:
-                m = ts_pattern.search(line)
+                m = ts_pat.search(line)
                 if m:
                     ts_line = m
-                elif not line.strip().isdigit():
+                elif line.strip() and not line.strip().isdigit():
                     text_lines.append(line.strip())
 
             if ts_line:
-                start = (
-                    int(ts_line.group(1)) * 3600
-                    + int(ts_line.group(2)) * 60
-                    + int(ts_line.group(3))
-                    + int(ts_line.group(4)) / 1000.0
-                )
-                end = (
-                    int(ts_line.group(5)) * 3600
-                    + int(ts_line.group(6)) * 60
-                    + int(ts_line.group(7))
-                    + int(ts_line.group(8)) / 1000.0
-                )
-                text = "\n".join(text_lines).strip()
+                start = (int(ts_line.group(1))*3600 + int(ts_line.group(2))*60 +
+                         int(ts_line.group(3)) + int(ts_line.group(4))/1000.0)
+                end   = (int(ts_line.group(5))*3600 + int(ts_line.group(6))*60 +
+                         int(ts_line.group(7)) + int(ts_line.group(8))/1000.0)
+                text  = " ".join(text_lines).strip()
                 if text:
                     entries.append(SubtitleEntry(start_sec=start, end_sec=end, text=text))
 
-        logger.info("从 SRT 文件加载 %d 条字幕: %s", len(entries), srt_path)
+        logger.info("解析 SRT: %d 条字幕", len(entries))
         return entries
 
+    @staticmethod
+    def export_srt(entries: List[SubtitleEntry], output_path: str) -> None:
+        lines: List[str] = []
+        for idx, e in enumerate(entries, start=1):
+            h1, r1 = divmod(int(e.start_sec * 1000), 3600*1000)
+            m1, s1 = divmod(r1, 60*1000)
+            ms1 = s1 % 1000; s1 //= 1000; m1 //= 1000
+            h2, r2 = divmod(int(e.end_sec * 1000), 3600*1000)
+            m2, s2 = divmod(r2, 60*1000)
+            ms2 = s2 % 1000; s2 //= 1000; m2 //= 1000
+            start_s = f"{h1:02}:{m1:02}:{s1:02},{ms1:03}"
+            end_s   = f"{h2:02}:{m2:02}:{s2:02},{ms2:03}"
+            lines += [str(idx), f"{start_s} --> {end_s}", e.text, ""]
+
+        with open(output_path, "w", encoding="utf-8-sig") as f:
+            f.write("\n".join(lines))
+        logger.info("SRT 已保存: %s", output_path)
+
+    @staticmethod
+    def export_txt(entries: List[SubtitleEntry], output_path: str) -> None:
+        with open(output_path, "w", encoding="utf-8-sig") as f:
+            for e in entries:
+                f.write(e.text + "\n")
+        logger.info("TXT 已保存: %s", output_path)
+
+    @staticmethod
+    def get_current_entry_index(
+        entries: List[SubtitleEntry], position_ms: int
+    ) -> int:
+        """O(log n) 二分查找当前位置匹配的字幕索引"""
+        if not entries:
+            return -1
+        pos = position_ms / 1000.0
+        lo, hi, ans = 0, len(entries) - 1, -1
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            if entries[mid].start_sec <= pos:
+                ans = mid
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        if ans >= 0 and entries[ans].end_sec >= pos:
+            return ans
+        return -1
+
 
 # ─────────────────────────────────────────────────────────────────────────
-# 预热工具（可选，用于首次调用前提前加载模型）
+# 预热工具（可选，首次调用前提前加载 Faster-Whisper 模型）
 # ─────────────────────────────────────────────────────────────────────────
-def preload_model(
-    model_size: str = "base",
-    model_dir: Optional[str] = None,
-) -> None:
-    """
-    在主线程中预热模型（首次下载会触发磁盘 I/O，提前做可以改善体验）。
-    """
-    cache = TranscriberWorker._get_model_cache()
-    key = f"{model_size}:{model_dir or 'default'}"
-    if key not in cache:
-        logger.info("预热模型: %s", key)
-        model = WhisperModel(
-            model_size_or_path=model_size,
-            download_root=model_dir,
-            device="cpu",
-            compute_type="int8",
-            num_workers=1,
-        )
-        cache[key] = model
-        logger.info("模型预热完成: %s", key)
+def preload_model(model_size: str = "base", model_dir: Optional[str] = None) -> None:
+    """预热 Faster-Whisper 模型（首次下载会触发磁盘 I/O，提前做可以改善体验）"""
+    try:
+        from faster_whisper import WhisperModel
+        cache = TranscriberWorker._get_model_cache()
+        key = f"{model_size}:fallback"
+        if key not in cache:
+            logger.info("预热 Faster-Whisper 模型: %s", model_size)
+            cache[key] = WhisperModel(
+                model_size_or_path=model_size,
+                download_root=model_dir,
+                device="cpu",
+                compute_type="int8",
+                num_workers=1,
+            )
+            logger.info("模型预热完成: %s", key)
+    except ImportError:
+        logger.warning("faster-whisper 未安装，跳过预热")

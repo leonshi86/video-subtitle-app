@@ -9,6 +9,7 @@ VLC 播放器控制类 - 初始化、播放/暂停/停止、进度轮询、流�
 from __future__ import annotations
 
 import re
+import time
 import logging
 from typing import Optional, Callable
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal, Slot
@@ -68,23 +69,32 @@ class PlayerController(QObject):
 
         # 上次 position 推送时间戳（用于限速）
         self._last_position_ms: int = -1
-        self._last_position_emit_ms: int = 0
+        self._last_position_emit_at: float = 0.0
 
     # ── 初始化 ────────────────────────────────────────────────────────────
     def initialize(self) -> None:
-        """初始化 VLC 播放器"""
-        # 核心约束: 禁止任何形式的独立窗口/悬浮窗/画中画
-        # --no-video-title-show   不显示视频标题覆盖层
-        # --no-xlib               禁用 X11（Linux fallback）
-        # --no-sub-autodetect-file 禁止字幕文件自动检测弹层
-        # --avcodec-hw=dxva2      启用 DirectX 视频加速（Windows）
-        # --avcodec-skiploopfilter all  跳过耗时的环路滤波
+        """
+        初始化 VLC 播放器
+
+        硬件解码优化（Intel UHD Graphics 优先）：
+          d3d11va → DirectX 11 VA（Intel Gen8+ UHD 最优路径）
+          dxva2   → DirectX 9 VA（兼容旧平台）
+          any     → 自动选择（作为回退）
+
+        注意：Intel UHD Graphics 不支持 AV1 硬件解码（仅 H.264/H.265）
+              --avcodec-skiploopfilter=all 大幅降低 CPU 占用
+        """
+        # 硬件解码策略：dxva2 比 d3d11va 更稳定（Intel UHD Graphics 驱动问题）
+        # 视频输出（vout）：direct3d9 比 direct3d11 稳定，避免 SetThumbNailClip 错误
+        # 如果 dxva2 也失败，VLC 会自动回退到软解
         self._vlc_instance = vlc.Instance(
             "--no-video-title-show",
             "--no-xlib",
             "--no-sub-autodetect-file",
-            "--avcodec-hw=dxva2",
-            "--avcodec-skiploopfilter=all",
+            "--avcodec-hw=dxva2",              # DXVA2 比 D3D11VA 更稳定
+            "--avcodec-skiploopfilter=all",   # 跳过环路滤波，CPU 占用大幅减少
+            "--avcodec-threads=2",             # 限制解码线程数，避免独占集显所有核心
+            "--vout=direct3d9",                # 强制 D3D9 vout，绕过 D3D11 SetThumbNailClip 崩溃
         )
         self._vlc_player = self._vlc_instance.media_player_new()
         self._vlc_player.video_set_spu(-1)  # 禁用内嵌字幕
@@ -136,6 +146,36 @@ class PlayerController(QObject):
         self._vlc_player.set_media(media)
         self._vlc_player.video_set_spu(-1)
         logger.info("加载流媒体: %s", stream_url[:80])
+
+    def load_subtitle_file(self, sub_path: str) -> None:
+        """加载外挂字幕文件（.srt / .ass / .ssa），由 VLC 直接渲染。
+        保存当前播放位置和状态，替换 media 后恢复。"""
+        if not self._vlc_player or not self._current_media_path:
+            return
+        try:
+            # ── 保存播放状态 ──
+            was_playing = self._vlc_player.get_state() == vlc.State.Playing
+            saved_time = self._vlc_player.get_time() or 0
+
+            # ── 替换 media（附加字幕选项） ──
+            media = self._vlc_instance.media_new(self._current_media_path)
+            media.add_option(f":sub-file={sub_path}")
+            self._vlc_player.set_media(media)
+            self._vlc_player.video_set_spu(0)  # 启用字幕轨道
+
+            # ── 重新绑定 hwnd（set_media 会重置渲染管线） ──
+            self._ensure_embedded()
+
+            # ── 恢复播放状态 ──
+            if was_playing or saved_time > 0:
+                self._vlc_player.play()
+                if saved_time > 0:
+                    # VLC 需要先播放一帧才能 seek，延迟跳转
+                    QTimer.singleShot(500, lambda: self._vlc_player.set_time(saved_time))
+
+            logger.info("VLC 加载外挂字幕: %s（was_playing=%s, pos=%dms）", sub_path, was_playing, saved_time)
+        except Exception as exc:
+            logger.warning("加载外挂字幕失败: %s", exc)
 
     def play(self) -> None:
         """播放"""
@@ -286,9 +326,14 @@ class PlayerController(QObject):
 
     # ── VLC 事件回调 ────────────────────────────────────────────────────────────
     def _on_vlc_position_changed(self, event) -> None:
-        """VLC position changed 事件（由 VLC 原生事件触发，精确且无信号风暴）"""
-        if self._vlc_player:
-            self.position_changed.emit(self._vlc_player.get_time())
+        """VLC position changed 事件（节流：200ms 内最多发射一次，避免字幕列表高速滚动抖动）"""
+        if not self._vlc_player:
+            return
+        now = time.monotonic()
+        if now - self._last_position_emit_at < 0.2:
+            return
+        self._last_position_emit_at = now
+        self.position_changed.emit(self._vlc_player.get_time())
 
     def _on_vlc_length_changed(self, event) -> None:
         """VLC length changed 事件"""

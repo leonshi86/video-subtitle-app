@@ -240,34 +240,99 @@ CLEAR_HISTORY_BUTTON = """
     }
 """
 
+# ═══════════════════════════════════════════════════════════════════════
+# 现代宽型滚动条（统一风格，适用于字幕列表、历史列表、所有 QListWidget）
+# ═══════════════════════════════════════════════════════════════════════
+MODERN_SCROLLBAR = """
+    QScrollBar:vertical {
+        background: transparent;
+        width: 10px;
+        margin: 4px 2px 4px 2px;
+        border-radius: 5px;
+    }
+    QScrollBar::handle:vertical {
+        background: #C5D5EC;
+        border-radius: 5px;
+        min-height: 50px;
+    }
+    QScrollBar::handle:vertical:hover {
+        background: #4A90E2;
+    }
+    QScrollBar::handle:vertical:pressed {
+        background: #165DFF;
+    }
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+        height: 0px;
+    }
+    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+        background: transparent;
+    }
+    QScrollBar:horizontal {
+        background: transparent;
+        height: 10px;
+        margin: 2px 4px 2px 4px;
+        border-radius: 5px;
+    }
+    QScrollBar::handle:horizontal {
+        background: #C5D5EC;
+        border-radius: 5px;
+        min-width: 50px;
+    }
+    QScrollBar::handle:horizontal:hover {
+        background: #4A90E2;
+    }
+    QScrollBar::handle:horizontal:pressed {
+        background: #165DFF;
+    }
+    QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+        background: transparent;
+    }
+"""
+
 # ── 字幕列表样式 ────────────────────────────────────────────────────────
 SUBTITLE_LIST = """
     QListWidget {
-        background-color: #FFFFFF;
+        background-color: #FAFBFD;
         border: none;
-        border-radius: 6px;
+        border-radius: 8px;
         padding: 4px;
         outline: none;
     }
     QListWidget::item {
-        color: #5D7A9C;
-        padding: 4px 10px;
-        border-bottom: 1px solid #FFFFFF;
+        color: #4A5F7C;
+        padding: 6px 12px;
+        border-radius: 4px;
+        margin: 1px 0px;
+    }
+    QListWidget::item:selected {
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #EEF3FF, stop:1 #FFFFFF);
+        color: #165DFF;
+        border-left: 3px solid #165DFF;
+    }
+    QListWidget::item:hover:!selected {
+        background: #EEF3FF;
+        color: #165DFF;
     }
     QListWidget::item:active { background: transparent; }
 """
 
 # ── 字幕面板样式 ────────────────────────────────────────────────────────
 SUBTITLE_PANEL = """
-    background-color: #FFFFFF;
-    border: 1px solid #FFFFFF;
-    border-radius: 8px;
+    background-color: #FAFBFD;
+    border: 1px solid #D8E4F5;
+    border-top-left-radius: 0px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 10px;
 """
 
 # ── 视频容器样式 ────────────────────────────────────────────────────────
 VIDEO_CONTAINER = """
     background-color: #000000;
-    border-radius: 8px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
 """
 
 # ── 播放控制栏样式 ──────────────────────────────────────────────────────

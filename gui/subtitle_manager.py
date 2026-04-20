@@ -45,6 +45,9 @@ class SubtitleManager(QObject):
         self._pending_entries: List[QListWidgetItem] = []
         self._batch_timer: Optional[QTimer] = None
         self._batch_pending = False
+        # 字体缓存：避免每次高亮都 new QFont 触发布局抖动
+        self._font_normal = QFont("Microsoft YaHei", 13)
+        self._font_bold = QFont("Microsoft YaHei", 13, QFont.Weight.Bold)
 
     # ── 初始化 ────────────────────────────────────────────────────────────
     def set_list_widget(self, widget: QListWidget) -> None:
@@ -98,14 +101,21 @@ class SubtitleManager(QObject):
             self._batch_timer.start(200)
 
     def _flush_pending_items(self) -> None:
-        """批量追加待添加的字幕项到列表（主线程安全）"""
+        """批量追加待添加的字幕项到列表（主线程安全，禁用中间重绘防止视频黑屏）"""
         if not self._list_widget or not self._pending_entries:
             self._batch_pending = False
             return
 
-        self._list_widget.addItems([item.text() for item in self._pending_entries])
-        self._pending_entries.clear()
-        self._batch_pending = False
+        self._list_widget.setUpdatesEnabled(False)
+        try:
+            for item in self._pending_entries:
+                qi = QListWidgetItem(item.text())
+                qi.setFont(self._font_normal)
+                self._list_widget.addItem(qi)
+            self._pending_entries.clear()
+            self._batch_pending = False
+        finally:
+            self._list_widget.setUpdatesEnabled(True)
 
         # 滚动到底部
         self._list_widget.scrollToBottom()
@@ -124,28 +134,41 @@ class SubtitleManager(QObject):
                 for k, seg in enumerate(segs):
                     start = entry.start_sec + total * k / len(segs)
                     end = entry.start_sec + total * (k + 1) / len(segs)
-                    expanded.append(SubtitleEntry(text=seg, start_sec=start, end_sec=end))
+                    expanded.append(
+                        SubtitleEntry(text=seg, start_sec=start, end_sec=end)
+                    )
         self._subtitle_entries = expanded
 
     def distribute_time_axis(self, total_sec: float) -> None:
         """均匀分配时间轴（用于纯文本字幕）"""
         if not self._subtitle_entries:
             return
+        from dataclasses import replace
         n = len(self._subtitle_entries)
-        for idx, entry in enumerate(self._subtitle_entries):
-            entry.start_sec = total_sec * idx / n
-            entry.end_sec = total_sec * (idx + 1) / n
+        self._subtitle_entries = [
+            replace(
+                entry,
+                start_sec=total_sec * idx / n,
+                end_sec=total_sec * (idx + 1) / n,
+            )
+            for idx, entry in enumerate(self._subtitle_entries)
+        ]
 
     # ── UI 列表填充 ────────────────────────────────────────────────────────────
     def _populate_list(self) -> None:
-        """将字幕条目填充到 QListWidget"""
+        """将字幕条目填充到 QListWidget（批量更新，避免中间状态触发窗口 layout 重算导致视频黑屏）"""
         if not self._list_widget:
             return
-        self._list_widget.clear()
-        self._current_subtitle_index = -1
-        for entry in self._subtitle_entries:
-            item = QListWidgetItem(entry.text)
-            self._list_widget.addItem(item)
+        self._list_widget.setUpdatesEnabled(False)
+        try:
+            self._list_widget.clear()
+            self._current_subtitle_index = -1
+            for entry in self._subtitle_entries:
+                item = QListWidgetItem(entry.text)
+                item.setFont(self._font_normal)
+                self._list_widget.addItem(item)
+        finally:
+            self._list_widget.setUpdatesEnabled(True)
 
     # ── 高亮同步 ────────────────────────────────────────────────────────────
     def highlight_current(self, position_ms: int) -> int:
@@ -163,7 +186,8 @@ class SubtitleManager(QObject):
 
     def _highlight_row(self, index: int) -> None:
         """
-        高亮指定行，取消之前的高亮，并自动滚动。
+        高亮指定行，取消之前的高亮。
+        仅当条目不在可视区域时才自动滚动（避免播放时列表持续抖动）。
         index == -1 时取消所有高亮。
         """
         if index == self._current_subtitle_index:
@@ -174,7 +198,7 @@ class SubtitleManager(QObject):
             old_item = self._list_widget.item(self._current_subtitle_index)
             old_item.setForeground(QColor("#6E7681"))
             old_item.setBackground(QColor("transparent"))
-            old_item.setFont(QFont("Microsoft YaHei", 13))
+            old_item.setFont(self._font_normal)
 
         # 设置新高亮
         self._current_subtitle_index = index
@@ -182,8 +206,18 @@ class SubtitleManager(QObject):
             new_item = self._list_widget.item(index)
             new_item.setForeground(QColor("#FFFFFF"))
             new_item.setBackground(QColor("#0078D4"))
-            new_item.setFont(QFont("Microsoft YaHei", 13, QFont.Weight.Bold))
-            self._list_widget.scrollToItem(new_item, QAbstractItemView.ScrollHint.PositionAtCenter)
+            new_item.setFont(self._font_bold)
+
+            # 仅当条目完全不在可视区域时才滚动（避免边界抖动）
+            item_rect = self._list_widget.visualItemRect(new_item)
+            viewport_rect = self._list_widget.viewport().rect()
+            # 条目完全在可视区域上方或完全在下方时才滚动
+            fully_above = item_rect.bottom() < viewport_rect.top()
+            fully_below = item_rect.top() > viewport_rect.bottom()
+            if viewport_rect.isEmpty() or fully_above or fully_below:
+                self._list_widget.scrollToItem(
+                    new_item, QAbstractItemView.ScrollHint.PositionAtCenter
+                )
 
         self.entry_highlighted.emit(index)
 
@@ -220,7 +254,7 @@ class SubtitleManager(QObject):
         if not srt_path or not srt_path.endswith(".srt"):
             return False
         try:
-            self._subtitle_entries = TranscriberWorker.parse_srt(srt_path)
+            self._subtitle_entries = TranscriberWorker._parse_srt_file(srt_path)
             self._populate_list()
             self.entries_updated.emit(len(self._subtitle_entries))
             logger.info("从 SRT 文件加载 %d 条字幕: %s", len(self._subtitle_entries), srt_path)

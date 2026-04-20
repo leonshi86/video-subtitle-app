@@ -129,13 +129,18 @@ class BaseWindow(QMainWindow):
 
     # ── 窗口状态持久化 ────────────────────────────────────────────────────────────
     def _restore_window_state(self) -> None:
-        """从 QSettings 还原窗口状态"""
-        geo = self._settings.value("geometry")
-        if geo:
-            self.restoreGeometry(geo)
-        state = self._settings.value("windowState")
-        if state:
-            self.restoreState(state)
+        """从 QSettings 还原窗口状态（延迟到事件循环空闲时执行，确保窗口已显示）"""
+        def _do_restore():
+            geo = self._settings.value("geometry")
+            if geo:
+                self.restoreGeometry(geo)
+            state = self._settings.value("windowState")
+            if state:
+                # restoreState() 直接接受 QByteArray（saveState() 的返回值类型）
+                # 内部已编码了 Maximized/FullScreen 等 WindowState，无需手动判断
+                self.restoreState(state)  # type: ignore
+        # 必须等窗口显示后才能 restoreGeometry，否则几何信息不生效
+        QTimer.singleShot(0, _do_restore)
 
     def save_window_state(self) -> None:
         """保存窗口状态到 QSettings"""

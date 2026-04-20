@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QLineEdit, QPushButton, QProgressBar, QComboBox,
     QFileDialog, QMessageBox, QSplitter, QFrame, QListWidget,
-    QListWidgetItem, QAbstractItemView, QSlider,
+    QListWidgetItem, QAbstractItemView, QSlider, QSizePolicy,
 )
 from PySide6.QtGui import QColor, QFont
 
@@ -45,7 +45,7 @@ from .styles import (
     TITLE_BAR_MIN_BUTTON, TITLE_BAR_MAX_BUTTON, TITLE_BAR_CLOSE_BUTTON,
     PRIMARY_BUTTON, PLAY_BUTTON, EXPORT_BUTTON,
     HISTORY_LIST, CLEAR_HISTORY_BUTTON, SUBTITLE_LIST, SUBTITLE_PANEL,
-    VIDEO_CONTAINER, CONTROL_BAR, LOADING_LABEL,
+    VIDEO_CONTAINER, CONTROL_BAR, LOADING_LABEL, MODERN_SCROLLBAR,
 )
 from .base_window import BaseWindow
 from .player_controller import PlayerController
@@ -235,7 +235,7 @@ class MainWindow(BaseWindow):
         self.history_list = QListWidget()
         self.history_list.setMinimumWidth(200)
         self.history_list.setMaximumWidth(280)
-        self.history_list.setStyleSheet(HISTORY_LIST)
+        self.history_list.setStyleSheet(MODERN_SCROLLBAR + HISTORY_LIST)
         layout.addWidget(self.history_list, stretch=1)
 
         clear_btn = QPushButton("清空记录")
@@ -247,39 +247,48 @@ class MainWindow(BaseWindow):
         return panel
 
     def _create_right_panel(self) -> QWidget:
-        """创建右侧面板（视频 + 字幕）"""
+        """创建右侧面板（视频 + 字幕，可拖动分隔线调节大小）"""
         panel = QWidget()
         panel.setStyleSheet("background-color: #FFFFFF;")
-        layout = QVBoxLayout(panel)
-        layout.setContentsMargins(12, 12, 12, 12)
-        layout.setSpacing(12)
 
-        # ── 视频容器 ────────────────────────────────────────────────
+        # 垂直 Splitter：上方视频区，下方字幕区，用户可自由拖动分隔线
+        self._right_splitter = QSplitter(Qt.Orientation.Vertical)
+        self._right_splitter.setStyleSheet(
+            "QSplitter::handle { height: 6px; background: qlineargradient("
+            "x1:0,y1:0,x2:1,y2:0,stop:0#FFFFFF,stop:0.5:#C8DCF0,stop:1:#FFFFFF); "
+            "border-radius: 3px; margin: 0px 4px; }"
+            "QSplitter::handle:hover { background: qlineargradient("
+            "x1:0,y1:0,x2:1,y2:0,stop:0#FFFFFF,stop:0.5:#165DFF,stop:1:#FFFFFF); }"
+        )
+        self._right_splitter.setHandleWidth(8)
+        self._right_splitter.setChildrenCollapsible(False)
+
+        # ── 上方：视频容器 ─────────────────────────────────────────
         video_container = QWidget()
         video_container.setStyleSheet(VIDEO_CONTAINER)
-        video_container.setMinimumHeight(220)
+        video_container.setMinimumHeight(200)
+        video_container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.MinimumExpanding)
         video_layout = QVBoxLayout(video_container)
         video_layout.setContentsMargins(0, 0, 0, 0)
         video_layout.setSpacing(0)
 
-        # 加载提示
         self.loading_label = QLabel("⏳ 加载中...")
         self.loading_label.setFixedSize(160, 40)
         self.loading_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.loading_label.setStyleSheet(LOADING_LABEL)
         self.loading_label.setVisible(False)
 
-        # 视频 widget
         self.video_widget = QWidget()
         self.video_widget.setStyleSheet("background-color: #000000;")
 
-        # 视频栈布局
         self._video_stack = QWidget()
         self._video_stack.setMinimumHeight(150)
         stack_layout = QVBoxLayout(self._video_stack)
         stack_layout.setContentsMargins(0, 0, 0, 0)
         stack_layout.addWidget(self.video_widget)
         self.loading_label.setParent(self._video_stack)
+        self.loading_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.video_widget.raise_()
         video_layout.addWidget(self._video_stack, stretch=1)
 
         # ── 播放控制栏 ────────────────────────────────────────────────
@@ -314,20 +323,7 @@ class MainWindow(BaseWindow):
 
         video_layout.addWidget(control_bar)
 
-        # ── 当前字幕标签（叠加在视频上）───────────────────────────
-        self.current_subtitle_label = QLabel("")
-        self.current_subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.current_subtitle_label.setFont(QFont("Microsoft YaHei", 15, QFont.Weight.Bold))
-        self.current_subtitle_label.setStyleSheet("""
-            QLabel { background-color: transparent; color: transparent; border: none; padding: 0; }
-        """)
-        self.current_subtitle_label.setWordWrap(True)
-        self.current_subtitle_label.setVisible(False)
-        self.current_subtitle_label.setParent(self._video_stack)
-
-        layout.addWidget(video_container, stretch=4)
-
-        # ── 字幕显示区 ────────────────────────────────────────────────
+        # ── 下方：字幕显示区 ────────────────────────────────────────
         subtitle_panel = QWidget()
         subtitle_panel.setStyleSheet(SUBTITLE_PANEL)
         sub_layout = QVBoxLayout(subtitle_panel)
@@ -341,7 +337,8 @@ class MainWindow(BaseWindow):
 
         self.subtitle_display = QListWidget()
         self.subtitle_display.setFont(QFont("Microsoft YaHei", 13))
-        self.subtitle_display.setStyleSheet(SUBTITLE_LIST)
+        self.subtitle_display.setStyleSheet(MODERN_SCROLLBAR + SUBTITLE_LIST)
+        self.subtitle_display.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         sub_layout.addWidget(self.subtitle_display)
 
         self.transcribe_progress = QProgressBar()
@@ -350,7 +347,16 @@ class MainWindow(BaseWindow):
         self.transcribe_progress.setFixedHeight(6)
         sub_layout.addWidget(self.transcribe_progress)
 
-        layout.addWidget(subtitle_panel)
+        # 把两个面板加入 splitter，字幕区默认给更大空间
+        self._right_splitter.addWidget(video_container)
+        self._right_splitter.addWidget(subtitle_panel)
+        self._right_splitter.setSizes([420, 380])  # 字幕初始高度 380px，可拖动
+
+        # 将 splitter 放入面板布局
+        panel_layout = QVBoxLayout(panel)
+        panel_layout.setContentsMargins(12, 12, 12, 12)
+        panel_layout.setSpacing(0)
+        panel_layout.addWidget(self._right_splitter)
 
         return panel
 
@@ -537,14 +543,29 @@ class MainWindow(BaseWindow):
             QTimer.singleShot(100, self._load_and_play)
 
     def _add_subtitle_for_file(self, file_path: str) -> None:
-        """为下载的文件添加字幕（已有 SRT 则加载，否则启动转写）"""
-        srt_path = os.path.splitext(file_path)[0] + ".srt"
+        """为下载的文件添加字幕（已有 SRT/ASS/SSA 则加载，否则启动转写）
+        优先使用同目录的 .m4a 音频文件（避免从 AV1/HEVC 视频重新提取）"""
+        base_path = os.path.splitext(os.path.normpath(file_path))[0]
+        # 优先检查 .srt（可解析到字幕列表）
+        srt_path = base_path + ".srt"
         if os.path.isfile(srt_path):
             if self._subtitles.load_srt(srt_path):
                 self.status_label.setText(f"下载完成，已加载已有字幕（{len(self._subtitles.get_entries())} 条）")
                 self.export_srt_btn.setEnabled(True)
                 self.export_txt_btn.setEnabled(True)
                 return
+        # 检查 .ass / .ssa（外挂字幕，由 VLC 渲染）
+        for ext in (".ass", ".ssa"):
+            sub_path = base_path + ext
+            if os.path.isfile(sub_path):
+                self._load_external_subtitle(sub_path)
+                self.status_label.setText(f"下载完成，已加载外挂字幕: {os.path.basename(sub_path)}")
+                return
+        # 优先用 .m4a 转写（避免 AV1/HEVC 视频解码的 CPU 开销）
+        audio_path = base_path + ".m4a"
+        if os.path.isfile(audio_path):
+            self._start_transcribe(audio_path)
+            return
         self._start_transcribe(file_path)
 
     # ── 流媒体逻辑 ────────────────────────────────────────────────────────────
@@ -573,10 +594,8 @@ class MainWindow(BaseWindow):
         self.position_slider.setEnabled(True)
         self.status_label.setText(f"已加载流媒体: {title}，正在自动播放…")
 
-        # ── 内嵌安全: 播放前强制 re-bind widget ────────────────────────
-        self._player.bind_to_widget()
-        self._player.play()
-        self.play_btn.setText("⏸ 暂停")
+        # ── 内嵌安全: 播放前延迟绑定 widget ───────────────────────────
+        self._bind_and_play_now()
 
         # ── 修复: 流媒体转写必须先下载音频到本地文件 ──────────────────────
         # 转写器无法直接处理网络流地址，需要先下载音频
@@ -602,7 +621,7 @@ class MainWindow(BaseWindow):
         self,
         audio_path: str,
         input_headers: Optional[dict] = None,
-        prefer_cpp: bool = True,
+        prefer_cpp: bool = False,  # False = faster-whisper（支持 initial_prompt，标点更好）
     ) -> None:
         self.transcribe_progress.setVisible(True)
         self.transcribe_progress.setValue(0)
@@ -625,10 +644,18 @@ class MainWindow(BaseWindow):
         self.export_txt_btn.setEnabled(True)
 
         if entries and self._current_video_path:
-            saved = self._subtitles.auto_save(self._current_video_path)
-            if saved:
+            base = os.path.splitext(os.path.normpath(self._current_video_path))[0]
+            srt_path = base + ".srt"
+            # 已有字幕文件（用户自己准备好的），不覆盖
+            if not os.path.exists(srt_path):
+                saved = self._subtitles.auto_save(self._current_video_path)
+                if saved:
+                    self.status_label.setText(
+                        f"转写完成，共 {len(entries)} 条字幕 | 已自动保存 {'/'.join(saved)}"
+                    )
+            else:
                 self.status_label.setText(
-                    f"转写完成，共 {len(entries)} 条字幕 | 已自动保存 {'/'.join(saved)}"
+                    f"转写完成，共 {len(entries)} 条字幕（字幕文件已存在，未覆盖）"
                 )
 
     def _on_transcribe_error(self, error: str) -> None:
@@ -638,43 +665,59 @@ class MainWindow(BaseWindow):
 
     # ── 播放控制 ────────────────────────────────────────────────────────────
     def _toggle_playback(self) -> None:
-        state = self._player.get_state()
-        if state is None or state.name == "NothingSpecial":
-            return
-
+        print(f"[DEBUG] _toggle_playback | btn_enabled={self.play_btn.isEnabled()} | is_playing={self._player.is_playing()} | current_media={self._player.get_current_media()}")
         if self._player.is_playing():
             self._player.pause()
             self.play_btn.setText("▶ 播放")
         else:
+            # 没有加载媒体时，加载并播放
             if self._current_video_path and not self._player.get_current_media():
                 self.show_loading(self.loading_label)
                 self.status_label.setText("正在加载视频…")
                 QTimer.singleShot(100, self._load_and_play)
                 return
 
-            self._player.bind_to_widget()
-            try:
-                self._player.play()
-                self.play_btn.setText("⏸ 暂停")
-            except Exception as exc:
-                QMessageBox.warning(self, "播放异常", str(exc))
+            # 已有媒体，直接绑定并播放
+            self._bind_and_play_now()
+
+    def _safe_bind(self) -> None:
+        """安全绑定视频输出（防重复/防嵌套重入导致黑屏）"""
+        if getattr(self, '_pending_bind', False):
+            return
+        self._pending_bind = True
+        QTimer.singleShot(0, self._bind_and_play_now)
+
+    def _bind_and_play_now(self) -> None:
+        """绑定视频输出 + 播放（内部方法，由 _safe_bind 或直接调用）
+        禁止在此方法内调用 processEvents()，否则会嵌套触发 resizeEvent→_safe_bind→
+        重复执行本方法，导致 VLC 视频输出被反复 set_hwnd 而黑屏。"""
+        self._pending_bind = False
+        self.hide_loading(self.loading_label)  # 确保 loading 覆盖层隐藏
+        self._player.bind_to_widget()
+        self._player._ensure_embedded()
+        self._player.play()
+        self.play_btn.setText("⏸ 暂停")
+        print(f"[DEBUG] _bind_and_play_now: btn_enabled={self.play_btn.isEnabled()} after setEnabled(True)")
+        # 播放时恢复按钮状态（_load_and_play / _load_video 可能在播放前禁用了按钮）
+        self.play_btn.setEnabled(True)
+        self.stop_btn.setEnabled(True)
+        self.position_slider.setEnabled(True)
+        print(f"[DEBUG] _bind_and_play_now done: play_btn={self.play_btn.isEnabled()}, stop_btn={self.stop_btn.isEnabled()}")
 
     def _load_and_play(self) -> None:
+        """加载媒体 + 延迟绑定 + 播放 + 延迟转写"""
         if not self._current_video_path:
             return
         self.show_loading(self.loading_label)
         self.status_label.setText("正在加载视频…")
         self._player.load_media(self._current_video_path)
-        self._player.bind_to_widget()
-        self._check_and_start_transcribe()
-        self._player.play()
-        self.play_btn.setText("⏸ 暂停")
-        self.hide_loading(self.loading_label)
+        # 按钮启用由 _bind_and_play_now() 处理（播放开始后恢复）
+        self._safe_bind()
+        QTimer.singleShot(3000, self._check_and_start_transcribe)
 
     def _stop_playback(self) -> None:
         self._player.stop()
         self.play_btn.setText("▶ 播放")
-        self.current_subtitle_label.setVisible(False)
 
     def _load_video(self, file_path: str) -> None:
         """加载视频文件（双击历史项调用，不自动播放）"""
@@ -686,7 +729,6 @@ class MainWindow(BaseWindow):
         # 先停止旧播放，重置 VLC 状态
         self._player.stop()
         self.play_btn.setText("▶ 播放")
-        self.current_subtitle_label.setVisible(False)
 
         self._current_video_path = file_path
         self._subtitles.clear_entries()
@@ -698,25 +740,82 @@ class MainWindow(BaseWindow):
         self.stop_btn.setEnabled(False)
         self.position_slider.setEnabled(False)
 
-        # 先加载媒体，再绑定视频窗口
+        # 加载媒体 + 立即绑定（hide_loading 由 _on_media_loaded 信号处理，5s 后兜底）
         self._player.load_media(file_path)
         self._player.bind_to_widget()
-
-        self._check_and_start_transcribe()
+        QTimer.singleShot(5000, self.hide_loading, (self.loading_label,))  # 5s 兜底隐藏
+        QTimer.singleShot(3000, self._check_and_start_transcribe)
 
     def _check_and_start_transcribe(self) -> None:
-        """检查是否有字幕，没有则启动转写"""
-        srt_path = os.path.splitext(self._current_video_path)[0] + ".srt" if self._current_video_path else None
-        if srt_path and os.path.isfile(srt_path):
-            if self._subtitles.load_srt(srt_path):
-                self.status_label.setText(
-                    f"已加载: {os.path.basename(srt_path)}（{self._subtitles.count()} 条字幕）"
-                )
-                self.export_srt_btn.setEnabled(True)
-                self.export_txt_btn.setEnabled(True)
-                return
-        # 无字幕，启动转写
+        """检查同目录下是否有字幕文件（.srt / .ass / .ssa / .txt），有则直接加载，无则启动转写
+        优先使用已有 .m4a 音频文件（避免从 AV1/HEVC 视频提取音频的 CPU 开销）"""
+        if not self._current_video_path:
+            return
+
+        # 标准化路径：移除尾部反斜杠/正斜杠，防止 splitext 误判
+        base_path = os.path.splitext(os.path.normpath(self._current_video_path))[0]
+
+        # ── 优先检查同名字幕文件 ─────────────────────────────────────────
+        for ext in (".srt", ".ass", ".ssa", ".txt"):
+            sub_path = base_path + ext
+            if os.path.isfile(sub_path):
+                if ext == ".srt":
+                    if self._subtitles.load_srt(sub_path):
+                        self.status_label.setText(
+                            f"已加载字幕: {os.path.basename(sub_path)}（{self._subtitles.count()} 条）"
+                        )
+                        self.export_srt_btn.setEnabled(True)
+                        self.export_txt_btn.setEnabled(True)
+                        return
+                elif ext in (".ass", ".ssa"):
+                    self._load_external_subtitle(sub_path)
+                    self.status_label.setText(
+                        f"已加载外挂字幕: {os.path.basename(sub_path)}"
+                    )
+                    return
+                elif ext == ".txt":
+                    self._load_text_subtitle(sub_path)
+                    return
+
+        # ── AV1/HEVC 等高压缩率视频优先用已有 .m4a 音频文件转写 ───────
+        # 从 AV1 视频提取音频需要大量 CPU 转码，直接用已下载的 .m4a 节省资源
+        audio_path = base_path + ".m4a"
+        if os.path.isfile(audio_path):
+            self._start_transcribe(audio_path)
+            return
+
+        # 无字幕，无 .m4a，用原视频文件
         self._start_transcribe(self._current_video_path)
+
+    def _load_external_subtitle(self, sub_path: str) -> None:
+        """加载外挂字幕文件到 VLC 播放器（.ass/.ssa 等），跳过转写"""
+        self._player.load_subtitle_file(sub_path)
+
+    def _load_text_subtitle(self, txt_path: str) -> None:
+        """加载纯文本字幕文件（.txt），将全文作为单条字幕显示"""
+        try:
+            with open(txt_path, "r", encoding="utf-8-sig", errors="replace") as f:
+                text = f.read().strip()
+
+            if not text:
+                self.status_label.setText("字幕文件为空")
+                return
+
+            # 把全文作为一条字幕，全片显示
+            entry = SubtitleEntry(
+                text=text,
+                start_sec=0.0,
+                end_sec=float(self._player.get_duration() or 0),
+            )
+            self._subtitles.clear_entries()
+            self._subtitles.add_entry(entry)
+            self.status_label.setText(f"已加载字幕: {os.path.basename(txt_path)}（纯文本）")
+            self.export_txt_btn.setEnabled(True)
+            self.export_srt_btn.setEnabled(False)
+            logger.info("已加载 .txt 字幕: %s", txt_path)
+        except Exception as exc:
+            self.status_label.setText(f"加载字幕失败: {exc}")
+            logger.warning("加载 .txt 字幕失败: %s", exc)
 
     # ── 播放控制回调 ────────────────────────────────────────────────────────────
     def _on_player_position(self, position_ms: int) -> None:
@@ -728,15 +827,7 @@ class MainWindow(BaseWindow):
 
         # 同步字幕高亮
         if self._subtitles.has_entries():
-            idx = self._subtitles.highlight_current(position_ms)
-            if idx >= 0:
-                self.current_subtitle_label.setText(self._subtitles.get_entries()[idx].text)
-                self.current_subtitle_label.setVisible(True)
-                self._position_subtitle_label()
-            else:
-                self.current_subtitle_label.setVisible(False)
-        else:
-            self.current_subtitle_label.setVisible(False)
+            self._subtitles.highlight_current(position_ms)
 
     def _on_player_duration(self, duration_ms: int) -> None:
         self.position_slider.setRange(0, duration_ms)
@@ -770,10 +861,7 @@ class MainWindow(BaseWindow):
             self.status_label.setText(f"已加载: {name}")
         if self._auto_play_pending:
             self._auto_play_pending = False
-            # ── 内嵌安全：播放前强制 re-bind widget ────────────────────────
-            self._player.bind_to_widget()
-            self._player.play()
-            self.play_btn.setText("⏸ 暂停")
+            self._bind_and_play_now()
 
     def _fallback_stream_to_download(self) -> None:
         if self._stream_fallback_used:
@@ -792,19 +880,18 @@ class MainWindow(BaseWindow):
     # ── 字幕标签定位 ────────────────────────────────────────────────────────────
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        QTimer.singleShot(10, self._position_subtitle_label)
-        # ── 内嵌安全: QWidget.resize 时 winId 可能变化，重新绑定防止脱离 ──
-        if self._player:
-            self._player.bind_to_widget()
+        QTimer.singleShot(10, self._position_overlays)
 
-    def _position_subtitle_label(self) -> None:
-        if not hasattr(self, '_video_stack') or not self.current_subtitle_label.isVisible():
+    def _position_overlays(self) -> None:
+        """仅定位 loading_label 到视频区域中央"""
+        if not hasattr(self, '_video_stack'):
             return
         pw = self._video_stack.width()
         ph = self._video_stack.height()
-        sl_w = self.current_subtitle_label.width()
-        sl_h = self.current_subtitle_label.height()
-        self.current_subtitle_label.move(max(0, (pw - sl_w) // 2), max(0, ph - sl_h - 12))
+        if self.loading_label.isVisible():
+            lw = self.loading_label.width()
+            lh = self.loading_label.height()
+            self.loading_label.move(max(0, (pw - lw) // 2), max(0, (ph - lh) // 2))
 
     # ── 导出功能 ────────────────────────────────────────────────────────────
     def _export_srt(self) -> None:

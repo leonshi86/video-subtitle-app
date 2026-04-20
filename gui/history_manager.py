@@ -332,7 +332,7 @@ class HistoryManager(QObject):
             and os.path.abspath(self._current_video_path) == os.path.abspath(file_path)
         )
         act_stop = QAction("⏹ 停止", menu)
-        act_stop.setEnabled(is_playing)
+        act_stop.setEnabled(bool(is_playing))
         act_stop.triggered.connect(lambda: self.stop_requested.emit())
         menu.addAction(act_stop)
 
